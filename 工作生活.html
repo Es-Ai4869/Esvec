@@ -1,0 +1,3044 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的日常</title>
+<style>
+/* ============================================================
+   1. 变量与主题
+   ============================================================ */
+:root{
+  --bg:#f4f4f2;
+  --surface:#ffffff;
+  --surface-2:#fafaf8;
+  --line:#e6e6e2;
+  --text:#1c1c1a;
+  --muted:#71716b;
+  --accent:#c96442;
+  --accent-soft:#fbeee8;
+  --warn:#b4423a;
+  --shadow:0 1px 3px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.06);
+  --radius:12px;
+  --radius-sm:8px;
+  --side-w:220px;
+  --max-w:1180px;
+}
+html[data-theme="dark"]{
+  --bg:#16161a;
+  --surface:#202024;
+  --surface-2:#1b1b1f;
+  --line:#2e2e33;
+  --text:#ececea;
+  --muted:#9a9a94;
+  --accent:#e08262;
+  --accent-soft:#3a2620;
+  --warn:#d9736b;
+  --shadow:0 1px 3px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+}
+
+/* ============================================================
+   2. 基础排版
+   ============================================================ */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.num,.stat,.timer{font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent);text-decoration:none}
+.page-title{font-size:26px;font-weight:650;letter-spacing:-.4px;margin:2px 0 4px}
+.page-sub{color:var(--muted);font-size:13px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* ============================================================
+   3. 布局
+   ============================================================ */
+.app{display:flex;min-height:100vh}
+.side{
+  width:var(--side-w);flex:0 0 var(--side-w);
+  background:var(--surface-2);
+  border-right:1px solid var(--line);
+  padding:18px 12px;
+  display:flex;flex-direction:column;gap:2px;
+  position:sticky;top:0;height:100vh;
+}
+.brand{font-size:14px;font-weight:650;letter-spacing:.2px;padding:0 10px 14px}
+.nav-item{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 10px;border-radius:var(--radius-sm);
+  color:var(--text);cursor:pointer;border:0;background:none;width:100%;
+  text-align:left;font-size:14.5px;
+}
+.nav-item:hover{background:var(--surface)}
+.nav-item.on{background:var(--surface);box-shadow:inset 3px 0 0 var(--accent);font-weight:600}
+.nav-badge{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.nav-spacer{flex:1}
+.side-stats{border-top:1px solid var(--line);padding:12px 10px 4px;font-size:12.5px;color:var(--muted);display:grid;gap:3px}
+.side-stats b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 28px;border-bottom:1px solid var(--line);
+  background:var(--bg);position:sticky;top:0;z-index:5;
+}
+.topbar-date{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.page-host{padding:22px 28px 60px;max-width:var(--max-w);width:100%}
+
+/* ============================================================
+   4. 通用控件
+   ============================================================ */
+.btn{
+  border:1px solid var(--line);background:var(--surface);color:var(--text);
+  padding:7px 13px;border-radius:var(--radius-sm);cursor:pointer;font-size:13.5px;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(.95)}
+.btn.danger{color:var(--warn);border-color:var(--line)}
+.btn.danger:hover{border-color:var(--warn)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{background:var(--surface);color:var(--text)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:4px 9px;font-size:12.5px}
+
+.field{
+  border:1px solid var(--line);background:var(--surface);
+  border-radius:var(--radius-sm);padding:7px 10px;font-size:14px;width:100%;
+}
+.field:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+select.field{cursor:pointer}
+
+.card{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:16px 18px;
+}
+.card-title{font-size:16px;font-weight:650;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+.progress{height:4px;border-radius:99px;background:var(--line);overflow:hidden}
+.progress > i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .18s}
+
+.chk{
+  width:18px;height:18px;border:1.5px solid var(--line);border-radius:5px;
+  display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;background:var(--surface);flex:0 0 auto;color:transparent;font-size:12px;
+}
+.chk.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.empty{
+  color:var(--muted);font-size:13.5px;padding:18px 2px;text-align:center;
+}
+
+/* ============================================================
+   5. 覆盖层
+   ============================================================ */
+#overlay{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:24px}
+#overlay.show{display:flex}
+.veil{position:absolute;inset:0;background:rgba(20,20,18,.28)}
+.modal{
+  position:relative;background:var(--surface);border-radius:var(--radius);
+  box-shadow:var(--shadow);width:100%;max-width:520px;padding:22px 24px;
+  max-height:86vh;overflow:auto;
+}
+.modal h3{font-size:18px;font-weight:650;margin-bottom:12px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:80;display:grid;gap:8px;justify-items:center}
+.toast{
+  background:var(--text);color:var(--bg);padding:9px 14px;border-radius:99px;
+  font-size:13.5px;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;
+  animation:tin .16s ease-out;
+}
+.toast button{background:none;border:0;color:var(--accent);font-weight:650;cursor:pointer;padding:0}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ============================================================
+   6. 各页面专属样式（后续阶段追加）
+   ============================================================ */
+/* ---- 今日计划 ---- */
+.plan-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 12px}
+.daynav{display:flex;align-items:center;gap:6px}
+.daynav-label{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:148px;text-align:center}
+.plan-actions{display:flex;gap:8px}
+.plan-progress{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.plan-progress .progress{flex:1}
+.plan-progress span{font-size:13px;color:var(--muted);white-space:nowrap}
+table.plan{width:100%;border-collapse:collapse}
+table.plan th{font-size:12.5px;color:var(--muted);font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.plan td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle;overflow-wrap:anywhere}
+table.plan tr.done .cell-text{color:var(--muted);text-decoration:line-through}
+table.plan tr.dragging{opacity:.45}
+table.plan tr.drop-target td{border-top:2px solid var(--accent)}
+.c-slot{width:104px}
+.c-done{width:100px;text-align:right;white-space:nowrap}
+.slot-sel{border:0;background:transparent;color:var(--muted);font-size:13.5px;padding:2px 0;cursor:pointer;width:84px}
+.cell-text{display:inline-block;min-width:0;max-width:100%;min-height:22px;cursor:text;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.cell-text:hover{background:var(--accent-soft)}
+.cell-input{width:100%;border:1px solid var(--accent);border-radius:6px;padding:4px 8px;font-size:14px;background:var(--surface)}
+.row-del{opacity:0;border:0;background:none;color:var(--muted);cursor:pointer;font-size:17px;line-height:1;padding:0 4px;margin-left:4px}
+tr:hover .row-del{opacity:1}
+.row-del:hover{color:var(--warn)}
+.plan-add{display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap}
+.plan-add .field{flex:1;min-width:120px}
+
+/* ---- 首页 ---- */
+.home-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-top:16px;align-items:start}
+@media (max-width:1080px){.home-grid{grid-template-columns:1fr}}
+.home-plan-row{display:flex;align-items:center;gap:10px;padding:6px 0}
+.home-plan-row .txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-plan-row.done .txt{color:var(--muted);text-decoration:line-through}
+.slot-tag{font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 5px;flex:0 0 auto}
+.home-more{font-size:12.5px;color:var(--muted);padding:6px 0 0}
+.memo-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.memo-row:last-child{border-bottom:0}
+.memo-row .txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.memo-row.pinned .txt{font-weight:600}
+.memo-act{opacity:0;border:0;background:none;color:var(--muted);cursor:pointer;font-size:13px;padding:0 3px}
+.memo-row:hover .memo-act{opacity:1}
+.memo-act:hover{color:var(--accent)}
+.card-foot{margin-top:12px}
+.home-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+@media (max-width:1080px){.home-summary{grid-template-columns:1fr}}
+.sum-line{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;padding:3px 0}
+/* ---- 学习工作 ---- */
+.focus-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;margin-top:16px;align-items:start}
+@media (max-width:1080px){.focus-grid{grid-template-columns:1fr}}
+.timer-face{font-size:52px;font-weight:650;letter-spacing:-1.5px;text-align:center;margin:16px 0 2px;font-variant-numeric:tabular-nums}
+.timer-sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:16px}
+.timer-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.timer-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:14px 0 0}
+.timer-bar > i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.timer-setup{display:flex;gap:8px;justify-content:center;margin-bottom:4px;flex-wrap:wrap}
+.timer-setup .field{flex:0 1 140px}
+.sub-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.sub-row:last-child{border-bottom:0}
+.sub-name{flex:0 0 96px;min-width:0;border:0;background:transparent;font-size:13.5px;padding:2px 0;border-bottom:1px dashed transparent}
+.sub-name:hover{border-bottom-color:var(--line)}
+.sub-name:focus{outline:0;border-bottom-color:var(--accent)}
+.sub-bar{flex:1;height:6px;border-radius:99px;background:var(--line);overflow:hidden;min-width:40px}
+.sub-bar > i{display:block;height:100%;background:var(--accent)}
+.sub-goal{flex:0 0 62px;width:62px;border:1px solid var(--line);border-radius:6px;padding:2px 4px;font-size:12.5px;text-align:right;background:var(--surface)}
+.sub-num{font-size:12.5px;color:var(--muted);flex:0 0 124px;text-align:right;font-variant-numeric:tabular-nums}
+.rec-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.rec-row:last-child{border-bottom:0}
+.rec-time{color:var(--muted);flex:0 0 108px;font-variant-numeric:tabular-nums}
+.rec-sub{flex:0 0 84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-min{color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+.rec-del{opacity:0;border:0;background:none;color:var(--muted);cursor:pointer;font-size:15px;padding:0 4px}
+.rec-row:hover .rec-del{opacity:1}
+.rec-del:hover{color:var(--warn)}
+.manual-add{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.manual-add .field{flex:1;min-width:110px}
+.manual-add .field.narrow{flex:0 0 96px}
+/* ---- 饮食计划 ---- */
+.meal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+@media (max-width:1080px){.meal-grid{grid-template-columns:repeat(2,1fr)}}
+.meal-col{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 13px 10px;display:flex;flex-direction:column;min-height:160px;min-width:0}
+.meal-head{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600;margin-bottom:8px}
+.meal-head .num{font-size:12px;color:var(--muted);font-weight:400}
+.food-row{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:13.5px}
+.food-row.planned .food-name{color:var(--muted)}
+.food-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text}
+.food-portion{color:var(--muted);font-size:12px;flex:0 0 auto;cursor:text;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.food-kcal{width:52px;border:1px solid transparent;background:transparent;text-align:right;font-size:12.5px;color:var(--muted);padding:1px 2px;border-radius:4px;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.food-kcal:hover{border-color:var(--line)}
+.food-kcal:focus{outline:0;border-color:var(--accent)}
+.food-chip{width:16px;height:16px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;flex:0 0 auto;color:transparent;font-size:10px;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.food-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.food-del{opacity:0;border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0 2px}
+.food-row:hover .food-del{opacity:1}
+.food-del:hover{color:var(--warn)}
+.meal-empty{color:var(--muted);font-size:12.5px;padding:6px 0;flex:1}
+.meal-total{display:flex;justify-content:space-between;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px}
+.meal-total b{font-variant-numeric:tabular-nums}
+.page-head-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.food-row .cell-input{flex:1;min-width:60px;width:auto}
+/* ---- 游戏娱乐 ---- */
+.fun-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;margin-top:16px;align-items:start}
+@media (max-width:1080px){.fun-grid{grid-template-columns:1fr}}
+.limit-row{display:flex;align-items:center;gap:12px;margin-top:10px}
+.limit-row .progress{flex:1}
+.limit-num{font-size:12.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fun-want-row{display:flex;align-items:center;gap:8px;padding:5px 0}
+.fun-want-row.done .fun-name{color:var(--muted);text-decoration:line-through}
+.fun-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fun-note{color:var(--muted);font-size:12px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fun-bar{flex:1;height:6px;border-radius:99px;background:var(--line);overflow:hidden;min-width:40px}
+.fun-bar > i{display:block;height:100%;background:var(--accent)}
+.fun-item-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.fun-item-row:last-child{border-bottom:0}
+.fun-minutes{color:var(--muted);font-size:12.5px;flex:0 0 76px;text-align:right;font-variant-numeric:tabular-nums}
+.over{color:var(--warn)}
+.fun-timer{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+.fun-timer .timer-face{font-size:34px;margin:0;letter-spacing:-1px}
+.fun-actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.card-link{cursor:pointer;transition:border-color .15s}
+.card-link:hover{border-color:var(--accent)}
+.notice{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin:14px 28px 0;padding:10px 14px;border-radius:var(--radius-sm);
+  background:var(--accent-soft);border:1px solid var(--accent);font-size:13.5px;
+}
+.notice span{flex:1;min-width:180px}
+.modal-body{font-size:14px}
+/* ---- 数据与设置 ---- */
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media (max-width:1080px){.set-grid{grid-template-columns:1fr}}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.set-row:last-child{border-bottom:0}
+.set-row .label{color:var(--text)}
+.set-row .hint{color:var(--muted);font-size:12px;margin-top:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;flex:0 0 auto}
+.seg button{border:0;background:transparent;padding:5px 11px;font-size:12.5px;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--accent);color:#fff}
+.warn-text{color:var(--warn)}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.about{color:var(--muted);font-size:12.5px;line-height:1.7}
+.sum-line b{font-weight:600;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="overlay"></div>
+<div id="toast"></div>
+
+<script>
+(function () {
+'use strict';
+
+/* ============================================================
+   A. 常量与默认数据
+   ============================================================ */
+var APP_VERSION = 1;
+var KEY_BASE = 'life.work.v1';
+var TEST_MODE = !!window.__TEST_MODE__;
+var KEY = TEST_MODE ? KEY_BASE + '.__test' : KEY_BASE;
+
+var NAV = [
+  { id: 'home',     label: '首页' },
+  { id: 'plan',     label: '今日计划' },
+  { id: 'focus',    label: '学习工作' },
+  { id: 'meals',    label: '饮食计划' },
+  { id: 'fun',      label: '游戏娱乐' },
+  { id: 'settings', label: '数据与设置' }
+];
+
+var WEEKDAY = ['日', '一', '二', '三', '四', '五', '六'];
+
+/* 调试开关（只读时间，不写数据）：?t=23:00  ?d=2026-11-30 */
+var QS = (function () {
+  try { return new URLSearchParams(window.location.search || ''); }
+  catch (e) { return { get: function () { return null; } }; }
+})();
+var DEBUG_T = QS.get('t');
+var DEBUG_D = QS.get('d');
+
+function defaultState() {
+  return {
+    version: APP_VERSION,
+    meta: {
+      lastExportAt: null,
+      lastRemindedDate: '',
+      noticeDismissedFor: '',
+      theme: 'light',
+      weekStart: 1,
+      showKcal: true,
+      remindOn: true,
+      lastTargetMin: 25
+    },
+    subjects: [
+      { id: uid(), name: '英语', weeklyGoalMin: 300 },
+      { id: uid(), name: '编程', weeklyGoalMin: 300 },
+      { id: uid(), name: '阅读', weeklyGoalMin: 120 }
+    ],
+    funItems: [],
+    funWeeklyLimitMin: 480,
+    memos: [],
+    days: {}
+  };
+}
+
+/* ============================================================
+   B. 存储层
+   ============================================================ */
+var state = null;
+
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+function fillDefaults(raw) {
+  var d = defaultState();
+  if (!raw || typeof raw !== 'object') return d;
+  var s = raw;
+  if (!s.meta || typeof s.meta !== 'object') s.meta = d.meta;
+  else {
+    for (var k in d.meta) {
+      if (typeof s.meta[k] === 'undefined') s.meta[k] = d.meta[k];
+    }
+  }
+  if (!Array.isArray(s.subjects) || !s.subjects.length) s.subjects = d.subjects;
+  if (!Array.isArray(s.funItems)) s.funItems = [];
+  if (!Array.isArray(s.memos)) s.memos = [];
+  if (typeof s.funWeeklyLimitMin !== 'number') s.funWeeklyLimitMin = d.funWeeklyLimitMin;
+  if (!s.days || typeof s.days !== 'object') s.days = {};
+  if (typeof s.version !== 'number') s.version = APP_VERSION;
+  return s;
+}
+
+function migrate(s) {
+  if (s.version < APP_VERSION) s.version = APP_VERSION;
+  return s;
+}
+
+function load() {
+  var raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) { raw = null; }
+  if (!raw) return defaultState();
+  var parsed;
+  try { parsed = JSON.parse(raw); } catch (e) { return defaultState(); }
+  return migrate(fillDefaults(parsed));
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    return true;
+  } catch (e) {
+    try { toast('保存失败：浏览器存储写不进去，请先导出备份', 6000); } catch (e2) {}
+    return false;
+  }
+}
+
+/* ============================================================
+   C. 工具函数
+   ============================================================ */
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+/* id 必须绝对不重复：批量创建（比如一次挪十几条到明天）会在同一毫秒里连发，
+   只靠随机后缀有小概率撞车，撞了就会改错行，所以再加一个自增序号。 */
+var uidSeq = 0;
+function uid() {
+  uidSeq = (uidSeq + 1) % 1679616;
+  return nowMs().toString(36) + '-' + uidSeq.toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+/* 全应用只有一个时钟：?d= 改日期、?t= 改时分，秒与毫秒照常走，
+   这样跨天判断、时间戳、计时器不会互相打架。 */
+function clock() {
+  var d = new Date();
+  if (DEBUG_D) {
+    var p = DEBUG_D.split('-').map(Number);
+    if (p.length === 3 && !isNaN(p[0])) d.setFullYear(p[0], p[1] - 1, p[2]);
+  }
+  if (DEBUG_T) {
+    var q = DEBUG_T.split(':').map(Number);
+    if (q.length >= 2 && !isNaN(q[0])) d.setHours(q[0], q[1], d.getSeconds(), d.getMilliseconds());
+  }
+  return d;
+}
+
+function now() { return clock(); }
+
+function nowMs() { return clock().getTime(); }
+
+function localDateKey(d) {
+  d = d || new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+
+function todayKey() { return localDateKey(now()); }
+
+function parseDateKey(key) {
+  var p = String(key).split('-').map(Number);
+  return new Date(p[0], p[1] - 1, p[2]);
+}
+
+function addDays(key, n) {
+  var d = parseDateKey(key);
+  d.setDate(d.getDate() + n);
+  return localDateKey(d);
+}
+
+function weekdayName(key) { return '周' + WEEKDAY[parseDateKey(key).getDay()]; }
+
+function fmtDateCN(key) {
+  var d = parseDateKey(key);
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+}
+
+function fmtDuration(min) {
+  min = Math.max(0, Math.round(min || 0));
+  if (min < 60) return min + ' 分钟';
+  var h = Math.floor(min / 60), m = min % 60;
+  return m === 0 ? h + ' 小时' : h + ' 小时 ' + m + ' 分';
+}
+
+function fmtClock(d) {
+  return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+
+function pct(a, b) {
+  if (!b) return 0;
+  return Math.max(0, Math.min(100, Math.round((a / b) * 100)));
+}
+
+function ensureDay(key) {
+  key = key || todayKey();
+  if (!state.days[key]) {
+    state.days[key] = {
+      plan: [],
+      meals: { morning: [], noon: [], evening: [], snack: [] },
+      focus: [],
+      fun: []
+    };
+  }
+  var d = state.days[key];
+  if (!Array.isArray(d.plan)) d.plan = [];
+  if (!Array.isArray(d.focus)) d.focus = [];
+  if (!Array.isArray(d.fun)) d.fun = [];
+  if (!d.meals || typeof d.meals !== 'object') d.meals = { morning: [], noon: [], evening: [], snack: [] };
+  ['morning', 'noon', 'evening', 'snack'].forEach(function (m) {
+    if (!Array.isArray(d.meals[m])) d.meals[m] = [];
+  });
+  return d;
+}
+
+/* ============================================================
+   D. 界面状态
+   ============================================================ */
+var currentPage = 'home';
+var editing = null;      /* 正在就地编辑的行 id */
+var modalState = null;
+
+/* ============================================================
+   E. 渲染
+   ============================================================ */
+function navHtml() {
+  var d = state.days[todayKey()];
+  var rows = d && d.plan ? d.plan : [];
+  var total = rows.length;
+  var done = 0;
+  for (var i = 0; i < rows.length; i++) if (rows[i].done) done++;
+  var badge = (currentPage === 'plan' || total > 0) && total > 0 ? done + '/' + total : '';
+
+  return NAV.map(function (n) {
+    return '<button class="nav-item' + (n.id === currentPage ? ' on' : '') + '" data-act="nav" data-page="' + n.id + '">' +
+      '<span>' + n.label + '</span>' +
+      (n.id === 'plan' && badge ? '<span class="nav-badge" id="navPlanBadge">' + badge + '</span>' : '') +
+      '</button>';
+  }).join('');
+}
+
+function sideStatsHtml() {
+  var s = weeklySummary(now());
+  return '<div>本周专注 <b id="sideFocus">' + fmtDuration(s.focusMin) + '</b></div>' +
+    '<div>娱乐 <b id="sideFun">' + fmtDuration(s.funMin) + '</b> / ' + fmtDuration(state.funWeeklyLimitMin) + '</div>';
+}
+
+function topbarHtml() {
+  var d = now();
+  return '<div class="topbar-date" id="topbarDate">' + localDateKey(d) + ' ' + weekdayName(localDateKey(d)) + '</div>';
+}
+
+function shellHtml() {
+  return '<div class="app">' +
+    '<aside class="side">' +
+      '<div class="brand">我的日常</div>' +
+      '<nav id="nav">' + navHtml() + '</nav>' +
+      '<div class="nav-spacer"></div>' +
+      '<div class="side-stats">' + sideStatsHtml() + '</div>' +
+    '</aside>' +
+    '<main class="main">' +
+      '<header class="topbar">' + topbarHtml() + '<div></div></header>' +
+      '<div id="noticeHost">' + noticeHtml() + '</div>' +
+      '<div class="page-host" id="app"></div>' +
+    '</main>' +
+  '</div>';
+}
+
+function pageHtml() {
+  switch (currentPage) {
+    case 'plan':     return pagePlan();
+    case 'focus':    return pageFocus();
+    case 'meals':    return pageMeals();
+    case 'fun':      return pageFun();
+    case 'settings': return pageSettings();
+    default:         return pageHome();
+  }
+}
+
+function renderAll() {
+  var root = document.getElementById('root');
+  if (!root) return;
+  root.innerHTML = shellHtml();
+  var host = document.getElementById('app');
+  if (host) host.innerHTML = pageHtml();
+}
+
+function renderPage() {
+  var host = document.getElementById('app');
+  if (host) host.innerHTML = pageHtml();
+  if (typeof afterRender === 'function') afterRender();
+}
+
+/* 渲染后的补丁：把焦点还给正在编辑的格子 */
+function afterRender() {
+  if (!editing) return;
+  var inp = null;
+  try { inp = document.querySelector('[data-edit]'); } catch (e) { inp = null; }
+  if (!inp || !inp.focus) return;
+  inp.focus();
+  try {
+    var n = String(inp.value || '').length;
+    if (inp.setSelectionRange) inp.setSelectionRange(n, n);
+  } catch (e) {}
+}
+
+function renderChrome() {
+  var nav = document.getElementById('nav');
+  if (nav) nav.innerHTML = navHtml();
+  var st = document.querySelector('.side-stats');
+  if (st) st.innerHTML = sideStatsHtml();
+  var tb = document.getElementById('topbarDate');
+  if (tb) { var k = todayKey(); tb.textContent = k + ' ' + weekdayName(k); }
+  var nh = document.getElementById('noticeHost');
+  if (nh) nh.innerHTML = noticeHtml();
+}
+
+/* ============================================================
+   F. 覆盖层：弹窗 / 提示条
+   ============================================================ */
+function toast(msg, ms) {
+  var box = document.getElementById('toast');
+  if (!box) return;
+  var el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, ms || 2600);
+}
+
+function toastUndo(msg, undoFn) {
+  var box = document.getElementById('toast');
+  if (!box) return;
+  var el = document.createElement('div');
+  el.className = 'toast';
+  var span = document.createElement('span');
+  span.textContent = msg;
+  var btn = document.createElement('button');
+  btn.textContent = '撤销';
+  btn.addEventListener('click', function () {
+    undoFn();
+    if (el.parentNode) el.parentNode.removeChild(el);
+  });
+  el.appendChild(span);
+  el.appendChild(btn);
+  box.appendChild(el);
+  setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 5000);
+}
+
+function showModal(opts) {
+  modalState = opts;
+  var ov = document.getElementById('overlay');
+  if (!ov) return;
+  ov.innerHTML = (opts.sticky ? '<div class="veil"></div>' : '<div class="veil" data-act="modal.close"></div>') +
+    '<div class="modal">' + (opts.title ? '<h3>' + esc(opts.title) + '</h3>' : '') +
+    '<div class="modal-body">' + (opts.body || '') + '</div>' +
+    '<div class="modal-actions">' +
+      (opts.actions || []).map(function (a, i) {
+        return '<button class="btn ' + (a.tone || '') + '" data-act="modal.pick" data-i="' + i + '">' + esc(a.label) + '</button>';
+      }).join('') +
+    '</div></div>';
+  ov.classList.add('show');
+}
+
+function closeModal() {
+  modalState = null;
+  var ov = document.getElementById('overlay');
+  if (ov) { ov.classList.remove('show'); ov.innerHTML = ''; }
+}
+
+/* ============================================================
+   G. 页面（后续阶段逐个替换）
+   ============================================================ */
+function pageHome() {
+  var key = todayKey();
+  var st = planStats(key);
+  var pending = st.total - st.done;
+
+  return '<section class="page">' +
+    '<h1 class="page-title">首页</h1>' +
+    '<div class="page-sub" id="homeStatus">' + homeStatusLine() + '</div>' +
+    '<div class="home-grid">' + homePlanCard() + homeMemoCard() + '</div>' +
+    '<div class="home-summary">' + homeSummaryCards() + '</div>' +
+  '</section>';
+}
+
+/* 首页状态句：问候 + 今天剩几件 + 最近一次专注 */
+function homeStatusLine() {
+  var key = todayKey();
+  var st = planStats(key);
+  var pending = st.total - st.done;
+  var h = now().getHours();
+  var greet = h < 6 ? '还没睡' : h < 11 ? '早上好' : h < 13 ? '中午好' : h < 18 ? '下午好' : h < 23 ? '晚上好' : '夜深了';
+
+  var parts = [];
+  if (!st.total) parts.push('今天还没有安排');
+  else if (!pending) parts.push('今天的 ' + st.total + ' 件都已经完成');
+  else parts.push('今天还剩 ' + pending + ' 件');
+
+  var last = lastFocusRecord();
+  if (last) {
+    var ago = Math.max(0, Math.round((now().getTime() - last.endAt) / 60000));
+    parts.push(ago < 1 ? '刚刚还在专注' : '最近一次专注在 ' + fmtDuration(ago) + '前');
+  } else {
+    parts.push('今天还没开始专注');
+  }
+  return greet + '。' + parts.join('，') + '。';
+}
+
+function lastFocusRecord() {
+  var best = null;
+  [todayKey(), addDays(todayKey(), -1)].forEach(function (k) {
+    var day = state.days[k];
+    if (!day) return;
+    (day.focus || []).forEach(function (r) {
+      if (!best || (r.endAt || 0) > (best.endAt || 0)) best = r;
+    });
+  });
+  return best;
+}
+
+/* 首页 · 今日计划区（与今日计划页共用同一份数据） */
+function homePlanCard() {
+  var key = todayKey();
+  var day = ensureDay(key);
+  var st = planStats(key);
+  var pending = day.plan.filter(function (r) { return !r.done; });
+  var done = day.plan.filter(function (r) { return r.done; });
+  var shown = pending.slice(0, 5);
+  var restN = pending.length - shown.length;
+
+  var html = '<div class="card">' +
+    '<div class="card-title"><span>今日计划</span>' +
+      '<span class="muted num" style="font-size:13px">' + st.done + '/' + st.total + '</span></div>' +
+    '<div class="progress" style="margin-bottom:10px"><i style="width:' + pct(st.done, st.total) + '%"></i></div>';
+
+  if (!st.total) {
+    html += '<div class="empty">今天还没安排，去计划页加几条</div>';
+  } else {
+    html += shown.map(function (r) {
+      return '<div class="home-plan-row">' +
+        '<button class="chk" data-act="plan.toggle" data-id="' + r.id + '" aria-label="完成"></button>' +
+        '<span class="slot-tag">' + slotLabel(r.slot) + '</span>' +
+        '<span class="txt">' + esc(r.text) + '</span></div>';
+    }).join('');
+    if (restN > 0) html += '<div class="home-more">还有 ' + restN + ' 条没显示</div>';
+    if (done.length) {
+      html += done.slice(0, 3).map(function (r) {
+        return '<div class="home-plan-row done">' +
+          '<button class="chk on" data-act="plan.toggle" data-id="' + r.id + '" aria-label="取消完成">✓</button>' +
+          '<span class="slot-tag">' + slotLabel(r.slot) + '</span>' +
+          '<span class="txt">' + esc(r.text) + '</span></div>';
+      }).join('');
+      if (done.length > 3) html += '<div class="home-more">另有 ' + (done.length - 3) + ' 条已完成</div>';
+    }
+  }
+
+  html += '<div class="card-foot"><button class="btn ghost sm" data-act="nav" data-page="plan">去今日计划 →</button></div></div>';
+  return html;
+}
+
+/* 首页 · 快速备忘 */
+function homeMemoCard() {
+  var list = visibleMemos(6);
+  var html = '<div class="card">' +
+    '<div class="card-title"><span>快速备忘</span></div>' +
+    '<input id="memoText" class="field" placeholder="想记就写，回车就存" maxlength="200">';
+
+  if (!list.length) {
+    html += '<div class="empty">想到什么随手记一下，回车就存</div>';
+  } else {
+    html += list.map(function (m) {
+      return '<div class="memo-row' + (m.pinned ? ' pinned' : '') + '">' +
+        '<span class="txt">' + esc(m.text) + '</span>' +
+        '<button class="memo-act" data-act="memo.pin" data-id="' + m.id + '" title="置顶">' + (m.pinned ? '取消置顶' : '置顶') + '</button>' +
+        '<button class="memo-act" data-act="memo.del" data-id="' + m.id + '" title="删除">删除</button>' +
+        '</div>';
+    }).join('');
+    if (state.memos.length > 6) html += '<div class="home-more">共 ' + state.memos.length + ' 条备忘</div>';
+  }
+  return html + '</div>';
+}
+
+/* 三张摘要卡：只读各模块数据，整块可点进对应页面 */
+function homeSummaryCards() {
+  return homeFocusCard() + homeMealsCard() + homeFunCard();
+}
+
+function cardLink(page, title, rows, cls) {
+  return '<div class="card card-link' + (cls ? ' ' + cls : '') + '" data-act="nav" data-page="' + page + '">' +
+    '<div class="card-title"><span>' + esc(title) + '</span><span class="muted small">进 →</span></div>' +
+    rows.map(function (r) {
+      return '<div class="sum-line"><span class="muted">' + esc(r[0]) + '</span><b' +
+        (r[2] ? ' class="' + r[2] + '"' : '') + '>' + esc(r[1]) + '</b></div>';
+    }).join('') +
+  '</div>';
+}
+
+function homeFocusCard() {
+  var todayMin = todayFocusMinutes();
+  var wk = weekFocusMinutes(now());
+  var bySub = {};
+  focusRecords(todayKey()).forEach(function (r) {
+    bySub[r.subjectId] = (bySub[r.subjectId] || 0) + (r.minutes || 0);
+  });
+  var topId = null, topMin = 0;
+  Object.keys(bySub).forEach(function (id) {
+    if (bySub[id] > topMin) { topMin = bySub[id]; topId = id; }
+  });
+  return cardLink('focus', '学习工作', [
+    ['今日', fmtDuration(todayMin)],
+    [topId ? '最多：' + subjectName(topId) : '最多', topId ? fmtDuration(topMin) : '—'],
+    ['本周', fmtDuration(wk)]
+  ]);
+}
+
+/* 某餐该提醒了吗：只有过了饭点还没记才提示 */
+function mealWarn(mealId, list, hour) {
+  if (list && list.length) return false;
+  if (mealId === 'morning') return hour >= 10;
+  if (mealId === 'noon') return hour >= 14;
+  if (mealId === 'evening') return hour >= 20;
+  return false;
+}
+
+function homeMealsCard() {
+  var meals = ensureDay(todayKey()).meals;
+  var hour = now().getHours();
+  var showK = !!state.meta.showKcal;
+  var names = { morning: '早', noon: '午', evening: '晚', snack: '加' };
+  /* 全新空应用不催饭：什么都还没记的时候，缺的餐不是“忘了记”，而是还没开始用 */
+  var brandNew = isEmptyData();
+
+  var rows = MEALS.map(function (m) {
+    var list = meals[m.id] || [];
+    var txt;
+    if (!list.length) txt = '还没记';
+    else {
+      txt = list.slice(0, 2).map(function (it) { return it.name; }).join('、');
+      if (list.length > 2) txt += '…';
+      var allPlanned = true;
+      for (var i = 0; i < list.length; i++) if (list[i].status === 'eaten') allPlanned = false;
+      if (allPlanned) txt += '（想吃）';
+    }
+    var warn = !brandNew && mealWarn(m.id, list, hour);
+    return [names[m.id], warn ? txt + ' ⚠' : txt, warn ? 'over' : ''];
+  });
+
+  var k = dayKcal(todayKey());
+  rows.push(['合计', showK ? (k.hasValue ? '≈ ' + k.sum + ' kcal' : '未填') : '已隐藏']);
+
+  return cardLink('meals', '饮食（今天）', rows, k.hasValue && showK ? '' : '');
+}
+
+function homeFunCard() {
+  var day = ensureDay(todayKey());
+  var wants = day.fun.filter(function (r) { return r.planned; });
+  var wk = funWeekMinutes(now());
+  var limit = state.funWeeklyLimitMin;
+  var over = wk > limit;
+  return cardLink('fun', '游戏娱乐', [
+    ['今天想玩', wants.length + ' 项'],
+    ['今天已玩', fmtDuration(funTodayMinutes())],
+    ['本周 / 上限', fmtDuration(wk) + ' / ' + fmtDuration(limit), over ? 'over' : '']
+  ]);
+}
+function pagePlan() {
+  var key = planDay();
+  var st = planStats(key);
+  var isToday = key === todayKey();
+  var rows = ensureDay(key).plan;
+
+  var body;
+  if (!rows.length) {
+    body = '<tr><td colspan="4" class="empty">' +
+      (isToday ? '今天还没安排。下面加一条，或者把昨天没做完的挑过来。' : '这一天还没有记录。') +
+      '</td></tr>';
+  } else {
+    body = rows.map(planRowHtml).join('');
+  }
+
+  return '<section class="page">' +
+    '<h1 class="page-title">' + (isToday ? '今日计划' : '计划 · ' + fmtDateCN(key)) + '</h1>' +
+    '<div class="plan-head">' +
+      '<div class="daynav">' +
+        '<button class="btn ghost sm" data-act="plan.prev" title="前一天">◀</button>' +
+        '<span class="daynav-label" id="planDateLabel">' + key + ' ' + weekdayName(key) + '</span>' +
+        '<button class="btn ghost sm" data-act="plan.next" title="后一天">▶</button>' +
+        (isToday ? '' : '<button class="btn sm" data-act="plan.today">回到今天</button>') +
+      '</div>' +
+      '<div class="plan-actions">' +
+        '<button class="btn sm" data-act="plan.clearDone"' + (st.done ? '' : ' disabled') + '>清空已完成</button>' +
+        '<button class="btn sm" data-act="plan.tomorrow">挪到明天</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="plan-progress">' +
+      '<div class="progress"><i style="width:' + pct(st.done, st.total) + '%"></i></div>' +
+      '<span class="num" id="planProgressText">已完成 ' + st.done + ' / ' + st.total + '</span>' +
+    '</div>' +
+    '<table class="plan"><thead><tr>' +
+      '<th class="c-slot">时段</th><th>事项</th><th>备注</th><th class="c-done">完成</th>' +
+    '</tr></thead><tbody>' + body + '</tbody></table>' +
+    '<div class="plan-add">' +
+      '<select id="addSlot" class="field" style="width:100px">' +
+        SLOTS.map(function (s) { return '<option value="' + s.id + '">' + s.label + '</option>'; }).join('') +
+      '</select>' +
+      '<input id="addText" class="field" placeholder="写点什么…" maxlength="200">' +
+      '<input id="addNote" class="field" placeholder="备注（可选）" maxlength="120">' +
+      '<button class="btn primary" data-act="plan.add">添加</button>' +
+    '</div>' +
+  '</section>';
+}
+
+function planRowHtml(r) {
+  var ed = editing && editing.id === r.id;
+  var textCell = (ed && editing.field === 'text')
+    ? '<input class="cell-input" data-edit="1" data-id="' + r.id + '" data-field="text" value="' + esc(r.text) + '" maxlength="200">'
+    : '<span class="cell-text" data-act="plan.edit" data-id="' + r.id + '" data-field="text">' +
+        (r.text ? esc(r.text) : '<span class="muted">（空）</span>') + '</span>';
+
+  var noteCell = (ed && editing.field === 'note')
+    ? '<input class="cell-input" data-edit="1" data-id="' + r.id + '" data-field="note" value="' + esc(r.note) + '" maxlength="120">'
+    : '<span class="cell-text" data-act="plan.edit" data-id="' + r.id + '" data-field="note">' +
+        (r.note ? esc(r.note) : '<span class="muted">—</span>') + '</span>';
+
+  var slotSel = '<select class="slot-sel" data-act="plan.slot" data-id="' + r.id + '">' +
+    SLOTS.map(function (s) {
+      return '<option value="' + s.id + '"' + (r.slot === s.id ? ' selected' : '') + '>' + s.label + '</option>';
+    }).join('') + '</select>';
+
+  return '<tr class="' + (r.done ? 'done' : '') + '" draggable="true" data-id="' + r.id + '">' +
+    '<td class="c-slot">' + slotSel + '</td>' +
+    '<td>' + textCell + '</td>' +
+    '<td>' + noteCell + '</td>' +
+    '<td class="c-done">' +
+      '<button class="chk' + (r.done ? ' on' : '') + '" data-act="plan.toggle" data-id="' + r.id + '" aria-label="完成">✓</button>' +
+      '<button class="row-del" data-act="plan.del" data-id="' + r.id + '" title="删除">×</button>' +
+    '</td>' +
+  '</tr>';
+}
+function pageFocus() {
+  var otherTimer = !!(state.timer && state.timer.kind === 'fun');
+  var t = (state.timer && state.timer.kind !== 'fun') ? state.timer : null;
+  var weekMin = weekFocusMinutes();
+  var goalSum = state.subjects.reduce(function (a, s) { return a + (s.weeklyGoalMin || 0); }, 0);
+  var todayRecs = focusRecords(todayKey()).slice().sort(function (a, b) { return (b.startAt || 0) - (a.startAt || 0); });
+
+  var face = t ? fmtTimer(timerRemaining()) : fmtTimer((state.meta.lastTargetMin || 25) * 60000);
+  var sub = t
+    ? (t.paused ? '已暂停 · ' + subjectName(t.subjectId) : '进行中 · ' + subjectName(t.subjectId))
+    : (otherTimer ? '娱乐计时进行中，结束后再来这里专注' : '选好科目和时长就可以开始');
+
+  var setup = (t || otherTimer) ? '' :
+    '<div class="timer-setup">' +
+      '<select id="focusSubject" class="field">' +
+        state.subjects.map(function (s) {
+          return '<option value="' + s.id + '">' + esc(s.name) + '</option>';
+        }).join('') +
+      '</select>' +
+      '<select id="focusTarget" class="field">' +
+        [15, 25, 45, 60].map(function (m) {
+          return '<option value="' + m + '"' + ((state.meta.lastTargetMin || 25) === m ? ' selected' : '') + '>' + m + ' 分钟</option>';
+        }).join('') +
+      '</select>' +
+    '</div>';
+
+  var buttons = otherTimer ? '' : (!t
+    ? '<button class="btn primary" data-act="focus.start">开始</button>'
+    : '<button class="btn primary" data-act="' + (t.paused ? 'focus.resume' : 'focus.pause') + '">' + (t.paused ? '继续' : '暂停') + '</button>' +
+      '<button class="btn" data-act="focus.finish">结束并记录</button>');
+
+  var timerCard = '<div class="card">' +
+    '<div class="card-title"><span>专注计时</span>' +
+      (t ? '<span class="muted small">' + fmtClock(new Date(t.startAt)) + ' 开始</span>' : '') + '</div>' +
+    setup +
+    '<div class="timer-face" id="timerText">' + face + '</div>' +
+    '<div class="timer-sub" id="timerSub">' + sub + '</div>' +
+    '<div class="timer-row">' + buttons + '</div>' +
+    (t ? '<div class="timer-bar"><i id="timerBar" style="width:' +
+      pct(timerElapsed(), t.targetMin * 60000) + '%"></i></div>' : '') +
+  '</div>';
+
+  var subjectCard = '<div class="card">' +
+    '<div class="card-title"><span>科目</span><span class="muted small">本周 ' + fmtDuration(weekMin) + ' / 目标 ' + fmtDuration(goalSum) + '</span></div>' +
+    (state.subjects.length ? state.subjects.map(subjectRowHtml).join('') : '<div class="empty">还没有科目，在下面加一个</div>') +
+    '<div class="manual-add" style="margin-top:10px">' +
+      '<input id="newSubject" class="field" placeholder="新科目名" maxlength="20">' +
+      '<input id="newSubjectGoal" class="field narrow" placeholder="周目标分钟" type="number" min="0" step="10">' +
+      '<button class="btn sm" data-act="subject.add">加科目</button>' +
+    '</div>' +
+  '</div>';
+
+  var recordCard = '<div class="card" style="margin-top:16px">' +
+    '<div class="card-title"><span>今日记录</span><span class="muted small">' + fmtDuration(todayFocusMinutes()) + '</span></div>' +
+    (todayRecs.length
+      ? todayRecs.map(recordRowHtml).join('')
+      : '<div class="empty">今天还没有专注记录</div>') +
+    '<div class="manual-add">' +
+      '<select id="manualSubject" class="field">' +
+        state.subjects.map(function (s) {
+          return '<option value="' + s.id + '">' + esc(s.name) + '</option>';
+        }).join('') +
+      '</select>' +
+      '<input id="manualMin" class="field narrow" placeholder="分钟" type="number" min="1" step="5">' +
+      '<button class="btn sm" data-act="focus.manual">手动补记</button>' +
+    '</div>' +
+  '</div>';
+
+  return '<section class="page">' +
+    '<h1 class="page-title">学习工作</h1>' +
+    '<div class="focus-grid">' + timerCard + subjectCard + '</div>' +
+    recordCard +
+  '</section>';
+}
+
+function subjectRowHtml(s) {
+  var used = subjectWeekMinutes(s.id);
+  var goal = s.weeklyGoalMin || 0;
+  return '<div class="sub-row">' +
+    '<input class="sub-name" data-act="subject.rename" data-id="' + s.id + '" value="' + esc(s.name) + '" maxlength="20" title="点一下改名字">' +
+    '<div class="sub-bar"><i style="width:' + pct(used, goal) + '%"></i></div>' +
+    '<input class="sub-goal" data-act="subject.goal" data-id="' + s.id + '" type="number" min="0" step="10" value="' + goal + '" title="每周目标分钟">' +
+    '<span class="sub-num">' + fmtDuration(used) + ' / ' + fmtDuration(goal) + '</span>' +
+    '</div>';
+}
+
+function recordRowHtml(r) {
+  return '<div class="rec-row">' +
+    '<span class="rec-time">' + fmtRange(r) + '</span>' +
+    '<span class="rec-sub">' + esc(subjectName(r.subjectId)) + '</span>' +
+    '<span class="muted small">' + (r.source === 'manual' ? '手动' : '计时') + '</span>' +
+    '<span class="rec-min">' + fmtDuration(r.minutes) + '</span>' +
+    '<button class="rec-del" data-act="focus.del" data-id="' + r.id + '" title="删除">×</button>' +
+  '</div>';
+}
+function pageMeals() {
+  var key = todayKey();
+  var day = ensureDay(key);
+  var showK = !!state.meta.showKcal;
+  var total = dayKcal(key);
+
+  var cols = MEALS.map(function (m) {
+    var list = day.meals[m.id] || [];
+    var mk = mealKcal(list);
+    var rows = list.length
+      ? list.map(foodRowHtml).join('')
+      : '<div class="meal-empty">还没记</div>';
+    return '<div class="meal-col">' +
+      '<div class="meal-head"><span>' + m.label + '</span>' +
+        (showK ? '<span class="num">' + (mk.hasValue ? mk.sum + ' kcal' : '') + '</span>' : '') +
+      '</div>' + rows + '</div>';
+  }).join('');
+
+  return '<section class="page">' +
+    '<div class="page-head-row">' +
+      '<div><h1 class="page-title">饮食计划</h1>' +
+      '<div class="page-sub">' + key + ' ' + weekdayName(key) + '　点圆圈把「想吃」变成「已吃」</div></div>' +
+      '<button class="btn sm" data-act="meals.toggleKcal">' + (showK ? '隐藏热量' : '显示热量') + '</button>' +
+    '</div>' +
+    '<div class="meal-grid">' + cols + '</div>' +
+    (showK ? '<div class="meal-total"><span>今天合计</span>' +
+      '<b>' + (total.hasValue ? '≈ ' + total.sum + ' kcal' : '未填') + '</b></div>' : '') +
+    '<div class="manual-add" style="margin-top:16px">' +
+      '<select id="foodMeal" class="field" style="flex:0 0 96px">' +
+        MEALS.map(function (m) { return '<option value="' + m.id + '">' + m.label + '</option>'; }).join('') +
+      '</select>' +
+      '<input id="foodName" class="field" placeholder="吃了什么" maxlength="40">' +
+      '<input id="foodPortion" class="field narrow" placeholder="份量" maxlength="20">' +
+      (showK ? '<input id="foodKcal" class="field narrow" placeholder="热量" type="number" min="0" step="10">' : '') +
+      '<select id="foodStatus" class="field" style="flex:0 0 84px">' +
+        '<option value="eaten">已吃</option><option value="planned">想吃</option>' +
+      '</select>' +
+      '<button class="btn primary" data-act="food.add">加食物</button>' +
+    '</div>' +
+  '</section>';
+}
+
+function foodRowHtml(it) {
+  var ed = editing && editing.kind === 'food' && editing.id === it.id;
+  var eaten = it.status === 'eaten';
+
+  var nameCell = (ed && editing.field === 'name')
+    ? '<input class="cell-input" data-edit="1" data-id="' + it.id + '" data-field="name" value="' + esc(it.name) + '" maxlength="40">'
+    : '<span class="food-name" data-act="food.edit" data-id="' + it.id + '" data-field="name">' + esc(it.name) + '</span>';
+
+  var portionCell = (ed && editing.field === 'portion')
+    ? '<input class="cell-input" data-edit="1" data-id="' + it.id + '" data-field="portion" value="' + esc(it.portion) + '" maxlength="20">'
+    : (it.portion ? '<span class="food-portion" data-act="food.edit" data-id="' + it.id + '" data-field="portion">' + esc(it.portion) + '</span>' : '');
+
+  var kcalCell = state.meta.showKcal
+    ? '<input class="food-kcal" data-act="food.kcal" data-id="' + it.id + '" type="number" min="0" step="10" value="' +
+        (typeof it.kcal === 'number' ? it.kcal : '') + '" title="热量">'
+    : '';
+
+  return '<div class="food-row' + (eaten ? '' : ' planned') + '">' +
+    '<button class="food-chip' + (eaten ? ' on' : '') + '" data-act="food.toggle" data-id="' + it.id + '" title="' +
+      (eaten ? '已吃，点一下改回想吃' : '想吃，点一下标记已吃') + '">' + (eaten ? '✓' : '') + '</button>' +
+    nameCell + portionCell + kcalCell +
+    '<button class="food-del" data-act="food.del" data-id="' + it.id + '" title="删除">×</button>' +
+  '</div>';
+}
+function pageFun() {
+  var key = todayKey();
+  var day = ensureDay(key);
+  var weekMin = funWeekMinutes(now());
+  var limit = state.funWeeklyLimitMin;
+  var remain = limit - weekMin;
+  var over = remain < 0;
+  var wants = day.fun.filter(function (r) { return r.planned; });
+  var doneWants = wants.filter(function (r) { return r.done; });
+  var recs = day.fun.filter(function (r) { return !r.planned && r.minutes > 0; })
+    .sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+
+  var limitCard = '<div class="card">' +
+    '<div class="card-title"><span>本周娱乐</span>' +
+      '<span class="num ' + (over ? 'over' : 'muted') + '" style="font-size:13px">' +
+        fmtDuration(weekMin) + ' / 上限 ' + fmtDuration(limit) + '</span></div>' +
+    '<div class="limit-row">' +
+      '<div class="progress"><i style="width:' + pct(weekMin, limit) + '%"></i></div>' +
+      '<span class="limit-num ' + (over ? 'over' : '') + '">' +
+        (over ? '已超出 ' + fmtDuration(-remain) : '还剩 ' + fmtDuration(remain)) + '</span>' +
+    '</div>' +
+    '<div class="manual-add" style="margin-top:12px">' +
+      '<span class="small muted">周上限</span>' +
+      '<input id="funLimit" class="field narrow" type="number" min="0" step="30" value="' + limit + '">' +
+      '<span class="small muted">分钟</span>' +
+      '<button class="btn sm" data-act="fun.limit">保存</button>' +
+    '</div>' +
+  '</div>';
+
+  var wantCard = '<div class="card">' +
+    '<div class="card-title"><span>今天想玩</span>' +
+      '<span class="muted small">' + doneWants.length + '/' + wants.length + '</span></div>' +
+    (wants.length
+      ? wants.map(funWantRow).join('')
+      : '<div class="empty">从右边的清单里挑几个，挑完就在这儿</div>') +
+    '<div class="manual-add" style="margin-top:10px">' +
+      '<select id="wantItem" class="field">' +
+        (state.funItems.length
+          ? state.funItems.map(function (it) {
+              return '<option value="' + it.id + '">' + esc(it.name) + '</option>';
+            }).join('')
+          : '<option value="">（清单是空的）</option>') +
+      '</select>' +
+      '<input id="wantNote" class="field narrow" placeholder="备注" maxlength="60">' +
+      '<button class="btn sm" data-act="fun.want">加进今天</button>' +
+    '</div>' +
+  '</div>';
+
+  var listCard = '<div class="card">' +
+    '<div class="card-title"><span>我的清单</span></div>' +
+    (state.funItems.length
+      ? state.funItems.map(funItemRow).join('')
+      : '<div class="empty">还没有条目，在下面加一个</div>') +
+    '<div class="manual-add" style="margin-top:10px">' +
+      '<input id="newFunItem" class="field" placeholder="游戏 / 剧 的名字" maxlength="30">' +
+      '<select id="newFunKind" class="field narrow">' +
+        '<option value="game">游戏</option><option value="show">剧</option><option value="other">其他</option>' +
+      '</select>' +
+      '<button class="btn sm" data-act="fun.addItem">加进清单</button>' +
+    '</div>' +
+  '</div>';
+
+  var t = state.timer;
+  var funT = (t && t.kind === 'fun') ? t : null;
+  var otherTimer = !!(t && t.kind !== 'fun');
+  var funTimer = funT
+    ? '<div class="fun-timer">' +
+        '<div class="timer-face" id="funTimerText">' + fmtTimer(timerRemaining()) + '</div>' +
+        '<span class="muted small">' + (funT.paused ? '已暂停 · ' : '计时中 · ') + esc(funItemName(funT.itemId)) + '</span>' +
+        '<span class="fun-actions">' +
+          '<button class="btn" data-act="' + (funT.paused ? 'fun.resume' : 'fun.pause') + '">' + (funT.paused ? '继续' : '暂停') + '</button>' +
+          '<button class="btn primary" data-act="fun.finish">结束并记录</button>' +
+        '</span>' +
+      '</div>'
+    : otherTimer ? '<div class="page-sub">专注计时进行中，结束后再来记娱乐时长</div>'
+    : '<div class="manual-add" style="margin-top:14px">' +
+        '<select id="funRecordItem" class="field">' +
+          (state.funItems.length
+            ? state.funItems.map(function (it) {
+                return '<option value="' + it.id + '">' + esc(it.name) + '</option>';
+              }).join('')
+            : '<option value="">（先加清单）</option>') +
+        '</select>' +
+        '<input id="funMinutes" class="field narrow" type="number" min="1" step="5" placeholder="分钟">' +
+        '<button class="btn sm" data-act="fun.manual">记一笔</button>' +
+        '<select id="funTarget" class="field narrow">' +
+          [15, 30, 60, 90].map(function (m) {
+            return '<option value="' + m + '"' + (m === 60 ? ' selected' : '') + '>' + m + ' 分钟</option>';
+          }).join('') +
+        '</select>' +
+        '<button class="btn sm" data-act="fun.start">开始计时</button>' +
+      '</div>';
+
+  return '<section class="page">' +
+    '<h1 class="page-title">游戏娱乐</h1>' +
+    '<div class="page-sub">放松要有，也别过头——上限只是提醒，不会拦住你</div>' +
+    limitCard +
+    '<div class="fun-grid">' + wantCard + listCard + '</div>' +
+    '<div class="card" style="margin-top:16px">' +
+      '<div class="card-title"><span>记时长</span>' +
+        '<span class="muted small">今天 ' + fmtDuration(funTodayMinutes()) + '</span></div>' +
+      funTimer +
+      (recs.length ? recs.map(funRecordRow).join('') : '') +
+    '</div>' +
+  '</section>';
+}
+
+function funWantRow(r) {
+  return '<div class="fun-want-row' + (r.done ? ' done' : '') + '">' +
+    '<button class="chk' + (r.done ? ' on' : '') + '" data-act="fun.done" data-id="' + r.id + '">' + (r.done ? '✓' : '') + '</button>' +
+    '<span class="fun-name">' + esc(funItemName(r.itemId)) + '</span>' +
+    (r.note ? '<span class="fun-note">' + esc(r.note) + '</span>' : '') +
+    '<button class="food-del" data-act="fun.delWant" data-id="' + r.id + '" title="移除">×</button>' +
+  '</div>';
+}
+
+function funRecordRow(r) {
+  return '<div class="rec-row">' +
+    '<span class="rec-time">' + fmtClock(new Date(r.at)) + '</span>' +
+    '<span class="rec-sub">' + esc(funItemName(r.itemId)) + '</span>' +
+    '<span class="rec-min">' + fmtDuration(r.minutes) + '</span>' +
+    '<button class="rec-del" data-act="fun.del" data-id="' + r.id + '" title="删除">×</button>' +
+  '</div>';
+}
+
+function funItemRow(it) {
+  var wk = funItemWeekMinutes(it.id, now());
+  return '<div class="fun-item-row">' +
+    '<span class="fun-name">' + esc(it.name) + '</span>' +
+    '<span class="muted small">' + (it.kind === 'show' ? '剧' : it.kind === 'other' ? '其他' : '游戏') + '</span>' +
+    '<span class="fun-bar"><i style="width:' + pct(wk, Math.max(wk, 60)) + '%"></i></span>' +
+    '<span class="fun-minutes">' + (wk ? fmtDuration(wk) : '—') + '</span>' +
+    '<button class="food-del" data-act="fun.delItem" data-id="' + it.id + '" title="删除条目">×</button>' +
+  '</div>';
+}
+function pageSettings() {
+  var bytes = utf8Len(safeStringify(state));
+  var lastExp = state.meta.lastExportAt;
+  var daysSince = lastExp ? Math.floor((now().getTime() - lastExp) / 86400000) : null;
+  var warn = needsExportBackup();
+  var empty = isEmptyData();
+
+  var segTheme = function (val, label) {
+    return '<button class="' + (state.meta.theme === val ? 'on' : '') + '" data-act="set.theme" data-value="' + val + '">' + label + '</button>';
+  };
+  var segWeek = function (val, label) {
+    return '<button class="' + (Number(state.meta.weekStart) === val ? 'on' : '') + '" data-act="set.week" data-value="' + val + '">' + label + '</button>';
+  };
+
+  var backupCard = '<div class="card">' +
+    '<div class="card-title"><span>备份</span>' +
+      '<span class="muted small">' + (bytes / 1024).toFixed(1) + ' KB</span></div>' +
+    '<div class="set-row"><span class="label">上次导出' +
+      '<div class="hint">' + (lastExp ? daysSince === 0 ? '今天导过' : daysSince + ' 天前导过' : '从来没有导出过') + '</div></span>' +
+      (warn ? '<span class="small warn-text">建议马上导一次</span>' : '<span class="small muted">' + (lastExp ? fmtDateCN(localDateKey(new Date(lastExp))) : '—') + '</span>') +
+    '</div>' +
+    '<div class="btn-row">' +
+      '<button class="btn primary" data-act="data.export">导出备份文件</button>' +
+      '<button class="btn" data-act="data.pickRestore">从备份恢复</button>' +
+      '<input id="restoreFile" type="file" accept=".json,application/json" style="display:none">' +
+    '</div>' +
+    (warn ? '<div class="small warn-text" style="margin-top:10px">' +
+      '数据只存在这台电脑的浏览器里。清理浏览器数据会把它一起清掉，' +
+      (lastExp ? '而且已经 ' + daysSince + ' 天没导出了。' : '建议现在就导一次备份。') +
+      '</div>' : '') +
+  '</div>';
+
+  var dataCard = '<div class="card">' +
+    '<div class="card-title"><span>数据</span></div>' +
+    '<div class="set-row"><span class="label">清空全部数据' +
+      '<div class="hint">不可撤销，建议先导出</div></span>' +
+      '<button class="btn danger" data-act="data.clear">清空</button></div>' +
+    '<div class="set-row"><span class="label">载入示例数据' +
+      '<div class="hint">' + (empty ? '只在没有数据时可用' : '已经有数据了，不能载入') + '</div></span>' +
+      '<button class="btn" data-act="data.demo"' + (empty ? '' : ' disabled') + '>载入</button></div>' +
+  '</div>';
+
+  var prefCard = '<div class="card">' +
+    '<div class="card-title"><span>偏好</span></div>' +
+    '<div class="set-row"><span class="label">主题</span>' +
+      '<span class="seg">' + segTheme('light', '浅色') + segTheme('dark', '深色') + segTheme('auto', '跟随系统') + '</span></div>' +
+    '<div class="set-row"><span class="label">一周从哪天开始</span>' +
+      '<span class="seg">' + segWeek(1, '周一') + segWeek(0, '周日') + '</span></div>' +
+    '<div class="set-row"><span class="label">显示热量</span>' +
+      '<button class="btn sm" data-act="set.kcal">' + (state.meta.showKcal ? '开' : '关') + '</button></div>' +
+    '<div class="set-row"><span class="label">23:00 提醒' +
+      '<div class="hint">页面开着才响</div></span>' +
+      '<button class="btn sm" data-act="set.remind">' + (state.meta.remindOn ? '开' : '关') + '</button></div>' +
+    '<div class="set-row"><span class="label">提醒效果' +
+      '<div class="hint">按真实样子弹一次，不改数据</div></span>' +
+      '<button class="btn sm" data-act="remind.preview">预览</button></div>' +
+  '</div>';
+
+  var aboutCard = '<div class="card">' +
+    '<div class="card-title"><span>关于</span></div>' +
+    '<div class="about">' +
+      '版本 1.0 · 单个网页文件<br>' +
+      '数据只存在本机浏览器里，不联网、不上传<br>' +
+      '存储位置：这台电脑的浏览器本地存储（键 <span class="mono">life.work.v1</span>）' +
+    '</div>' +
+  '</div>';
+
+  return '<section class="page">' +
+    '<h1 class="page-title">数据与设置</h1>' +
+    '<div class="page-sub">数据安全是这里唯一要紧的事，其他都是顺手调</div>' +
+    backupCard +
+    '<div class="set-grid">' + prefCard + dataCard + '</div>' +
+    '<div style="margin-top:16px">' + aboutCard + '</div>' +
+  '</section>';
+}
+
+/* ============================================================
+   H. 汇总（供侧栏与首页使用）
+   ============================================================ */
+function weekStartKey(d) {
+  d = d || now();
+  var day = d.getDay();                 /* 0=周日 */
+  var start = state.meta.weekStart === 1 ? 1 : 0;
+  var diff = (day - start + 7) % 7;
+  var s = new Date(d.getFullYear(), d.getMonth(), d.getDate() - diff);
+  return localDateKey(s);
+}
+
+function weekKeys(d) {
+  var start = weekStartKey(d), out = [];
+  for (var i = 0; i < 7; i++) out.push(addDays(start, i));
+  return out;
+}
+
+function weeklySummary(d) {
+  var keys = weekKeys(d || now());
+  var focusMin = 0, funMin = 0;
+  keys.forEach(function (k) {
+    var day = state.days[k];
+    if (!day) return;
+    (day.focus || []).forEach(function (r) { focusMin += r.minutes || 0; });
+    (day.fun || []).forEach(function (r) { funMin += r.minutes || 0; });
+  });
+  return { focusMin: focusMin, funMin: funMin };
+}
+
+function planStats(key) {
+  var d = state.days[key || todayKey()];
+  var rows = d && d.plan ? d.plan : [];
+  var done = 0;
+  for (var i = 0; i < rows.length; i++) if (rows[i].done) done++;
+  return { done: done, total: rows.length };
+}
+
+/* ============================================================
+   I. 动作分派
+   ============================================================ */
+var ACTIONS = {};
+
+ACTIONS['nav'] = function (data) {
+  if (!data.page || data.page === currentPage) return;
+  currentPage = data.page;
+  editing = null;
+  renderAll();
+};
+
+ACTIONS['modal.close'] = function () { closeModal(); };
+
+ACTIONS['modal.pick'] = function (data) {
+  var opts = modalState;
+  if (!opts) return;
+  var a = (opts.actions || [])[Number(data.i)];
+  closeModal();
+  if (a && typeof a.run === 'function') a.run();
+};
+
+/* ============================================================
+   模块 · 今日计划
+   ============================================================ */
+var SLOTS = [
+  { id: 'morning',   label: '早上' },
+  { id: 'forenoon',  label: '上午' },
+  { id: 'afternoon', label: '下午' },
+  { id: 'evening',   label: '晚上' },
+  { id: 'night',     label: '深夜' }
+];
+var planDate = null;       /* null = 今天 */
+var draggingId = null;
+
+function slotLabel(id) {
+  for (var i = 0; i < SLOTS.length; i++) if (SLOTS[i].id === id) return SLOTS[i].label;
+  return SLOTS[0].label;
+}
+
+function planDay() { return planDate || todayKey(); }
+
+function planBigDay() { return planDate !== null; }
+
+function planRows() { return ensureDay(planDay()).plan; }
+
+function findPlanRow(id) {
+  var rows = planRows();
+  for (var i = 0; i < rows.length; i++) if (rows[i].id === id) return rows[i];
+  return null;
+}
+
+function addPlanRow(slot, text, note) {
+  text = String(text == null ? '' : text).trim();
+  if (!text) return null;
+  var day = ensureDay(planDay());
+  var row = {
+    id: uid(),
+    slot: slot || SLOTS[0].id,
+    text: text.slice(0, 200),
+    note: String(note == null ? '' : note).trim().slice(0, 120),
+    done: false,
+    doneAt: null
+  };
+  day.plan.push(row);
+  save();
+  return row;
+}
+
+function togglePlanRow(id) {
+  var row = findPlanRow(id);
+  if (!row) return false;
+  row.done = !row.done;
+  row.doneAt = row.done ? nowMs() : null;
+  save();
+  return true;
+}
+
+function deletePlanRow(id) {
+  var day = ensureDay(planDay());
+  var before = day.plan.length;
+  day.plan = day.plan.filter(function (r) { return r.id !== id; });
+  if (day.plan.length === before) return false;
+  save();
+  return true;
+}
+
+function setPlanSlot(id, slot) {
+  var valid = false;
+  for (var i = 0; i < SLOTS.length; i++) if (SLOTS[i].id === slot) valid = true;
+  if (!valid) return false;
+  var row = findPlanRow(id);
+  if (!row) return false;
+  row.slot = slot;
+  save();
+  return true;
+}
+
+function setPlanField(id, field, value) {
+  if (field !== 'text' && field !== 'note') return false;
+  var row = findPlanRow(id);
+  if (!row) return false;
+  var v = String(value == null ? '' : value).trim();
+  if (field === 'text' && !v) return false;      /* 事项不允许清空 */
+  row[field] = field === 'text' ? v.slice(0, 200) : v.slice(0, 120);
+  save();
+  return true;
+}
+
+function movePlanRow(fromId, toId) {
+  if (!fromId || !toId || fromId === toId) return false;
+  var day = ensureDay(planDay());
+  var from = -1, to = -1;
+  for (var i = 0; i < day.plan.length; i++) {
+    if (day.plan[i].id === fromId) from = i;
+    if (day.plan[i].id === toId) to = i;
+  }
+  if (from < 0 || to < 0) return false;
+  var row = day.plan.splice(from, 1)[0];
+  day.plan.splice(to > from ? to - 1 : to, 0, row);
+  save();
+  return true;
+}
+
+function snapshotDays(keys) {
+  var snap = {};
+  keys.forEach(function (k) {
+    snap[k] = state.days[k] ? JSON.parse(JSON.stringify(state.days[k])) : null;
+  });
+  return snap;
+}
+
+function restoreDays(snap) {
+  Object.keys(snap).forEach(function (k) {
+    if (snap[k] === null) delete state.days[k];
+    else state.days[k] = snap[k];
+  });
+  save();
+  refresh();
+}
+
+function clearDoneRows() {
+  var key = planDay();
+  var day = ensureDay(key);
+  var removed = day.plan.filter(function (r) { return r.done; });
+  if (!removed.length) return 0;
+  var snap = snapshotDays([key]);
+  day.plan = day.plan.filter(function (r) { return !r.done; });
+  save();
+  refresh();
+  toastUndo('已清空 ' + removed.length + ' 条已完成', function () { restoreDays(snap); });
+  return removed.length;
+}
+
+function carryToTomorrow() {
+  var key = planDay();
+  var from = ensureDay(key);
+  var pending = from.plan.filter(function (r) { return !r.done; });
+  if (!pending.length) return 0;
+  var toKey = addDays(key, 1);
+  ensureDay(toKey);
+  var snap = snapshotDays([key, toKey]);
+  var to = ensureDay(toKey);
+
+  to.plan = to.plan.concat(pending.map(function (r) {
+    return {
+      id: uid(), slot: r.slot, text: r.text, note: r.note,
+      done: false, doneAt: null, carriedFrom: key
+    };
+  }));
+  from.plan = from.plan.filter(function (r) { return r.done; });
+  save();
+  refresh();
+  toastUndo('已把 ' + pending.length + ' 条挪到 ' + fmtDateCN(toKey), function () { restoreDays(snap); });
+  return pending.length;
+}
+
+function commitPlanEdit(id, field, value) {
+  if (!editing) return false;
+  editing = null;
+  var ok = setPlanField(id, field, value);
+  refresh();
+  return ok;
+}
+
+/* 通用刷新：内容层 + 侧栏 */
+function refresh() {
+  renderPage();
+  renderChrome();
+}
+
+/* ============================================================
+   模块 · 快速备忘
+   ============================================================ */
+function addMemo(text) {
+  text = String(text == null ? '' : text).trim();
+  if (!text) return null;
+  var m = { id: uid(), text: text.slice(0, 200), createdAt: nowMs(), pinned: false };
+  state.memos.unshift(m);
+  save();
+  return m;
+}
+
+function deleteMemo(id) {
+  var before = state.memos.length;
+  state.memos = state.memos.filter(function (m) { return m.id !== id; });
+  if (state.memos.length === before) return false;
+  save();
+  return true;
+}
+
+function toggleMemoPin(id) {
+  var m = null;
+  state.memos.forEach(function (x) { if (x.id === id) m = x; });
+  if (!m) return false;
+  m.pinned = !m.pinned;
+  save();
+  return true;
+}
+
+function visibleMemos(limit) {
+  var list = state.memos.slice().sort(function (a, b) {
+    if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+    return (b.createdAt || 0) - (a.createdAt || 0);
+  });
+  return limit ? list.slice(0, limit) : list;
+}
+
+/* ============================================================
+   模块 · 动作注册
+   ============================================================ */
+ACTIONS['plan.add'] = function () {
+  var slotEl = document.getElementById('addSlot');
+  var textEl = document.getElementById('addText');
+  var noteEl = document.getElementById('addNote');
+  var row = addPlanRow(
+    slotEl && slotEl.value ? slotEl.value : SLOTS[0].id,
+    textEl ? textEl.value : '',
+    noteEl ? noteEl.value : ''
+  );
+  refresh();
+  var again = document.getElementById('addText');
+  if (row && again && again.focus) again.focus();
+  if (row && textEl) textEl.value = '';
+  if (row && noteEl) noteEl.value = '';
+};
+
+ACTIONS['plan.toggle'] = function (d) { if (togglePlanRow(d.id)) refresh(); };
+ACTIONS['plan.del'] = function (d) { if (deletePlanRow(d.id)) refresh(); };
+ACTIONS['plan.slot'] = function (d, ev) {
+  var v = d.slot;
+  if (ev && ev.target && ev.target.value) v = ev.target.value;
+  if (setPlanSlot(d.id, v)) refresh();
+};
+ACTIONS['plan.edit'] = function (d) {
+  editing = { id: d.id, field: d.field === 'note' ? 'note' : 'text' };
+  renderPage();
+};
+ACTIONS['plan.prev'] = function () { planDate = addDays(planDay(), -1); editing = null; refresh(); };
+ACTIONS['plan.next'] = function () { planDate = addDays(planDay(), 1); editing = null; refresh(); };
+ACTIONS['plan.today'] = function () { planDate = null; editing = null; refresh(); };
+ACTIONS['plan.clearDone'] = function () { clearDoneRows(); };
+ACTIONS['plan.tomorrow'] = function () { carryToTomorrow(); };
+
+ACTIONS['memo.add'] = function () {
+  var el = document.getElementById('memoText');
+  if (!el) return;
+  var m = addMemo(el.value);
+  if (m) { el.value = ''; refresh(); if (document.getElementById('memoText')) document.getElementById('memoText').focus(); }
+};
+ACTIONS['memo.del'] = function (d) { if (deleteMemo(d.id)) refresh(); };
+ACTIONS['memo.pin'] = function (d) { if (toggleMemoPin(d.id)) refresh(); };
+
+/* ============================================================
+   模块 · 学习工作
+   ============================================================ */
+function subjectById(id) {
+  for (var i = 0; i < state.subjects.length; i++) if (state.subjects[i].id === id) return state.subjects[i];
+  return null;
+}
+
+function subjectName(id) {
+  var s = subjectById(id);
+  return s && s.name ? s.name : '（已删除科目）';
+}
+
+function addSubject(name, goalMin) {
+  name = String(name == null ? '' : name).trim();
+  if (!name) return null;
+  var s = {
+    id: uid(),
+    name: name.slice(0, 20),
+    weeklyGoalMin: Math.max(0, Math.round(Number(goalMin) || 0))
+  };
+  state.subjects.push(s);
+  save();
+  return s;
+}
+
+function renameSubject(id, name) {
+  name = String(name == null ? '' : name).trim();
+  var s = subjectById(id);
+  if (!s || !name) return false;
+  s.name = name.slice(0, 20);
+  save();
+  return true;
+}
+
+function setSubjectGoal(id, min) {
+  var s = subjectById(id);
+  if (!s) return false;
+  var n = Math.round(Number(min));
+  if (!isFinite(n) || n < 0) return false;
+  s.weeklyGoalMin = n;
+  save();
+  return true;
+}
+
+function deleteSubject(id) {
+  var before = state.subjects.length;
+  state.subjects = state.subjects.filter(function (s) { return s.id !== id; });
+  if (state.subjects.length === before) return false;
+  if (state.timer && state.timer.subjectId === id) state.timer = null;
+  save();
+  return true;
+}
+
+function focusRecords(key) { return ensureDay(key || todayKey()).focus; }
+
+function addFocusRecord(rec) {
+  rec = rec || {};
+  var at = rec.endAt || nowMs();
+  var key = rec.dayKey || localDateKey(new Date(at));
+  var day = ensureDay(key);
+  var row = {
+    id: rec.id || uid(),
+    subjectId: rec.subjectId || '',
+    startAt: rec.startAt || at,
+    endAt: at,
+    minutes: Math.max(0, Math.round(Number(rec.minutes) || 0)),
+    source: rec.source === 'manual' ? 'manual' : 'timer'
+  };
+  for (var i = 0; i < day.focus.length; i++) {
+    if (day.focus[i].id === row.id) return null;   /* 幂等：同一个 runId 只记一次 */
+  }
+  day.focus.push(row);
+  save();
+  return row;
+}
+
+function deleteFocusRecord(id, key) {
+  var day = ensureDay(key || todayKey());
+  var before = day.focus.length;
+  day.focus = day.focus.filter(function (r) { return r.id !== id; });
+  if (day.focus.length === before) return false;
+  save();
+  return true;
+}
+
+function todayFocusMinutes() {
+  return focusRecords(todayKey()).reduce(function (a, r) { return a + (r.minutes || 0); }, 0);
+}
+
+function weekFocusMinutes(d) {
+  var total = 0;
+  weekKeys(d || now()).forEach(function (k) {
+    var day = state.days[k];
+    if (!day) return;
+    (day.focus || []).forEach(function (r) { total += r.minutes || 0; });
+  });
+  return total;
+}
+
+function subjectWeekMinutes(id, d) {
+  var total = 0;
+  weekKeys(d || now()).forEach(function (k) {
+    var day = state.days[k];
+    if (!day) return;
+    (day.focus || []).forEach(function (r) { if (r.subjectId === id) total += r.minutes || 0; });
+  });
+  return total;
+}
+
+function fmtRange(r) {
+  if (!r.startAt) return '手动';
+  return fmtClock(new Date(r.startAt)) + '–' + fmtClock(new Date(r.endAt));
+}
+
+function fmtTimer(ms) {
+  ms = Math.max(0, ms || 0);
+  var s = Math.ceil(ms / 1000);
+  var m = Math.floor(s / 60), ss = s % 60;
+  if (m >= 60) return Math.floor(m / 60) + ':' + pad2(m % 60) + ':' + pad2(ss);
+  return pad2(m) + ':' + pad2(ss);
+}
+
+/* ---- 计时器：存绝对时间戳，不靠每秒累加 ---- */
+function timerElapsed(at) {
+  var t = state.timer;
+  if (!t) return 0;
+  at = at || nowMs();
+  var e = at - t.startAt - (t.pausedAccum || 0);
+  if (t.paused) e -= Math.max(0, at - (t.pausedAt || at));
+  return Math.max(0, e);
+}
+
+function timerRemaining(at) {
+  var t = state.timer;
+  if (!t) return 0;
+  return Math.max(0, t.targetMin * 60000 - timerElapsed(at));
+}
+
+function startTimer(subjectId, targetMin) {
+  if (state.timer) return false;
+  var m = Math.round(Number(targetMin));
+  if (!isFinite(m) || m <= 0) return false;
+  var sid = subjectId || (state.subjects[0] ? state.subjects[0].id : '');
+  state.timer = {
+    runId: uid(),
+    subjectId: sid,
+    targetMin: m,
+    startAt: nowMs(),
+    pausedAccum: 0,
+    paused: false,
+    pausedAt: 0
+  };
+  state.meta.lastTargetMin = m;
+  save();
+  return true;
+}
+
+function pauseTimer(at) {
+  var t = state.timer;
+  if (!t || t.paused) return false;
+  t.paused = true;
+  t.pausedAt = at || nowMs();
+  save();
+  return true;
+}
+
+function resumeTimer(at) {
+  var t = state.timer;
+  if (!t || !t.paused) return false;
+  at = at || nowMs();
+  t.pausedAccum = (t.pausedAccum || 0) + Math.max(0, at - t.pausedAt);
+  t.paused = false;
+  t.pausedAt = 0;
+  save();
+  return true;
+}
+
+function finishTimer(at) {
+  var t = state.timer;
+  if (!t) return null;
+  at = at || nowMs();
+  var rec;
+  if (t.kind === 'fun') {
+    rec = addFunEntry({ id: t.runId, itemId: t.itemId, planned: false, minutes: t.targetMin, at: at });
+  } else {
+    rec = addFocusRecord({
+      id: t.runId, subjectId: t.subjectId, startAt: t.startAt,
+      endAt: at, minutes: t.targetMin, source: 'timer'
+    });
+  }
+  state.timer = null;
+  save();
+  return rec;
+}
+
+function stopTimer(at) {
+  var t = state.timer;
+  if (!t) return null;
+  at = at || nowMs();
+  var min = Math.max(1, Math.round(timerElapsed(at) / 60000));
+  var rec;
+  if (t.kind === 'fun') {
+    rec = addFunEntry({ id: t.runId, itemId: t.itemId, planned: false, minutes: min, at: at });
+  } else {
+    rec = addFocusRecord({
+      id: t.runId, subjectId: t.subjectId, startAt: t.startAt,
+      endAt: at, minutes: min, source: 'timer'
+    });
+  }
+  state.timer = null;
+  save();
+  return rec;
+}
+
+function tickTimer(at) {
+  var t = state.timer;
+  if (!t) return null;
+  at = at || nowMs();
+  if (timerElapsed(at) >= t.targetMin * 60000) {
+    var rec = finishTimer(at);
+    return { remaining: 0, finished: true, record: rec };
+  }
+  return { remaining: timerRemaining(at), finished: false };
+}
+
+function beep() {
+  try {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!beep.ctx) beep.ctx = new Ctx();
+    var c = beep.ctx;
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine';
+    o.frequency.value = 880;
+    g.gain.setValueAtTime(0.0001, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.18, c.currentTime + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.45);
+    o.connect(g);
+    g.connect(c.destination);
+    o.start();
+    o.stop(c.currentTime + 0.5);
+  } catch (e) {}
+}
+
+function updateTimerFace() {
+  var t = state.timer;
+  var txt = t ? fmtTimer(timerRemaining()) : fmtTimer((state.meta.lastTargetMin || 25) * 60000);
+  var el = document.getElementById('timerText');
+  if (el) el.textContent = txt;
+  var fe = document.getElementById('funTimerText');
+  if (fe) fe.textContent = txt;
+  var bar = document.getElementById('timerBar');
+  if (bar && t) bar.style.width = pct(timerElapsed(), t.targetMin * 60000) + '%';
+}
+
+ACTIONS['focus.start'] = function () {
+  var s = document.getElementById('focusSubject');
+  var g = document.getElementById('focusTarget');
+  if (startTimer(s && s.value, g && g.value)) refresh();
+};
+
+ACTIONS['focus.pause'] = function () { if (pauseTimer()) refresh(); };
+ACTIONS['focus.resume'] = function () { if (resumeTimer()) refresh(); };
+
+ACTIONS['focus.finish'] = function () {
+  var r = stopTimer();
+  refresh();
+  if (r) toast('已记录 ' + fmtDuration(r.minutes));
+};
+
+ACTIONS['focus.del'] = function (d) {
+  if (deleteFocusRecord(d.id, d.day)) refresh();
+};
+
+ACTIONS['focus.manual'] = function () {
+  var s = document.getElementById('manualSubject');
+  var m = document.getElementById('manualMin');
+  var min = Math.round(Number(m && m.value));
+  if (!isFinite(min) || min <= 0) { toast('请填写分钟数'); return; }
+  var at = nowMs();
+  var rec = addFocusRecord({
+    subjectId: s && s.value, startAt: at - min * 60000, endAt: at,
+    minutes: min, source: 'manual'
+  });
+  if (m) m.value = '';
+  refresh();
+  if (rec) toast('已补记 ' + fmtDuration(min));
+};
+
+ACTIONS['subject.add'] = function () {
+  var n = document.getElementById('newSubject');
+  var g = document.getElementById('newSubjectGoal');
+  var s = addSubject(n && n.value, g && g.value);
+  if (!s) { toast('请填写科目名'); return; }
+  if (g) g.value = '';
+  refresh();
+};
+
+ACTIONS['subject.rename'] = function (d) {
+  if (!renameSubject(d.id, d.value)) { refresh(); }
+};
+ACTIONS['subject.goal'] = function (d) {
+  if (!setSubjectGoal(d.id, d.value)) refresh();
+};
+ACTIONS['subject.del'] = function (d) {
+  if (deleteSubject(d.id)) refresh();
+};
+
+/* ============================================================
+   模块 · 饮食计划
+   ============================================================ */
+var MEALS = [
+  { id: 'morning', label: '早上' },
+  { id: 'noon',    label: '中午' },
+  { id: 'evening', label: '晚上' },
+  { id: 'snack',   label: '加餐' }
+];
+
+function mealLabel(id) {
+  for (var i = 0; i < MEALS.length; i++) if (MEALS[i].id === id) return MEALS[i].label;
+  return id;
+}
+
+function mealsDay() { return ensureDay(todayKey()); }
+
+function findFood(id) {
+  var meals = mealsDay().meals;
+  for (var i = 0; i < MEALS.length; i++) {
+    var list = meals[MEALS[i].id] || [];
+    for (var j = 0; j < list.length; j++) {
+      if (list[j].id === id) return { item: list[j], meal: MEALS[i].id };
+    }
+  }
+  return null;
+}
+
+function parseKcal(v) {
+  if (v === null || v === undefined || String(v).trim() === '') return null;
+  var n = Math.round(Number(v));
+  if (!isFinite(n) || n < 0) return null;
+  return n;
+}
+
+function addFood(meal, name, portion, kcal, status) {
+  name = String(name == null ? '' : name).trim();
+  if (!name) return null;
+  var day = mealsDay();
+  if (!day.meals[meal]) return null;
+  var item = {
+    id: uid(),
+    name: name.slice(0, 40),
+    portion: String(portion == null ? '' : portion).trim().slice(0, 20),
+    kcal: parseKcal(kcal),
+    status: status === 'planned' ? 'planned' : 'eaten',
+    at: nowMs()
+  };
+  day.meals[meal].push(item);
+  save();
+  return item;
+}
+
+function setFoodField(id, field, value) {
+  var f = findFood(id);
+  if (!f) return false;
+  if (field === 'name') {
+    var v = String(value == null ? '' : value).trim();
+    if (!v) return false;
+    f.item.name = v.slice(0, 40);
+  } else if (field === 'portion') {
+    f.item.portion = String(value == null ? '' : value).trim().slice(0, 20);
+  } else if (field === 'kcal') {
+    f.item.kcal = parseKcal(value);
+  } else {
+    return false;
+  }
+  save();
+  return true;
+}
+
+function deleteFood(id) {
+  var day = mealsDay();
+  for (var i = 0; i < MEALS.length; i++) {
+    var m = MEALS[i].id;
+    var before = day.meals[m].length;
+    day.meals[m] = day.meals[m].filter(function (x) { return x.id !== id; });
+    if (day.meals[m].length !== before) { save(); return true; }
+  }
+  return false;
+}
+
+function toggleFood(id) {
+  var f = findFood(id);
+  if (!f) return false;
+  f.item.status = f.item.status === 'eaten' ? 'planned' : 'eaten';
+  if (f.item.status === 'eaten') f.item.at = nowMs();
+  save();
+  return true;
+}
+
+function mealKcal(list) {
+  var sum = 0, hasValue = false;
+  (list || []).forEach(function (it) {
+    if (it.status === 'eaten' && typeof it.kcal === 'number') { sum += it.kcal; hasValue = true; }
+  });
+  return { sum: sum, hasValue: hasValue };
+}
+
+function dayKcal(key) {
+  var meals = ensureDay(key || todayKey()).meals;
+  var sum = 0, hasValue = false;
+  MEALS.forEach(function (m) {
+    var r = mealKcal(meals[m.id] || []);
+    sum += r.sum;
+    if (r.hasValue) hasValue = true;
+  });
+  return { sum: sum, hasValue: hasValue };
+}
+
+function commitFoodEdit(id, field, value) {
+  if (!editing) return false;
+  editing = null;
+  var ok = setFoodField(id, field, value);
+  refresh();
+  return ok;
+}
+
+/* 统一提交：按正在编辑的对象类型分派 */
+function commitEditing(id, field, value) {
+  if (!editing) return false;
+  if (editing.kind === 'food') return commitFoodEdit(id, field, value);
+  return commitPlanEdit(id, field, value);
+}
+
+ACTIONS['food.add'] = function () {
+  var m = document.getElementById('foodMeal');
+  var n = document.getElementById('foodName');
+  var p = document.getElementById('foodPortion');
+  var k = document.getElementById('foodKcal');
+  var s = document.getElementById('foodStatus');
+  var item = addFood(
+    m && m.value ? m.value : MEALS[0].id,
+    n ? n.value : '',
+    p ? p.value : '',
+    k ? k.value : null,
+    s ? s.value : 'eaten'
+  );
+  if (!item) { toast('请填写吃了什么'); return; }
+  if (n) n.value = '';
+  if (p) p.value = '';
+  if (k) k.value = '';
+  refresh();
+  var again = document.getElementById('foodName');
+  if (again && again.focus) again.focus();
+};
+
+ACTIONS['food.toggle'] = function (d) { if (toggleFood(d.id)) refresh(); };
+ACTIONS['food.del'] = function (d) { if (deleteFood(d.id)) refresh(); };
+ACTIONS['food.kcal'] = function (d) { if (setFoodField(d.id, 'kcal', d.value)) refresh(); };
+ACTIONS['food.edit'] = function (d) {
+  editing = { kind: 'food', id: d.id, field: d.field === 'portion' ? 'portion' : 'name' };
+  renderPage();
+};
+ACTIONS['meals.toggleKcal'] = function () {
+  state.meta.showKcal = !state.meta.showKcal;
+  save();
+  refresh();
+};
+
+/* ============================================================
+   模块 · 游戏娱乐
+   ============================================================ */
+var FUN_KINDS = [
+  { id: 'game',  label: '游戏' },
+  { id: 'show',  label: '剧' },
+  { id: 'other', label: '其他' }
+];
+
+function funItemById(id) {
+  for (var i = 0; i < state.funItems.length; i++) if (state.funItems[i].id === id) return state.funItems[i];
+  return null;
+}
+
+function funItemName(id) {
+  var it = funItemById(id);
+  return it && it.name ? it.name : '（已删除条目）';
+}
+
+function funKindLabel(kind) {
+  for (var i = 0; i < FUN_KINDS.length; i++) if (FUN_KINDS[i].id === kind) return FUN_KINDS[i].label;
+  return '游戏';
+}
+
+function addFunItem(name, kind) {
+  name = String(name == null ? '' : name).trim();
+  if (!name) return null;
+  var it = {
+    id: uid(),
+    name: name.slice(0, 30),
+    kind: (kind === 'show' || kind === 'other') ? kind : 'game'
+  };
+  state.funItems.push(it);
+  save();
+  return it;
+}
+
+function renameFunItem(id, name) {
+  name = String(name == null ? '' : name).trim();
+  var it = funItemById(id);
+  if (!it || !name) return false;
+  it.name = name.slice(0, 30);
+  save();
+  return true;
+}
+
+function deleteFunItem(id) {
+  var before = state.funItems.length;
+  state.funItems = state.funItems.filter(function (x) { return x.id !== id; });
+  if (state.funItems.length === before) return false;
+  save();
+  return true;
+}
+
+function funEntries(key) { return ensureDay(key || todayKey()).fun; }
+
+function addFunEntry(o) {
+  o = o || {};
+  var at = o.at || nowMs();
+  var key = o.dayKey || localDateKey(new Date(at));
+  var day = ensureDay(key);
+  var row = {
+    id: o.id || uid(),
+    itemId: o.itemId || '',
+    planned: !!o.planned,
+    done: !!o.done,
+    note: String(o.note == null ? '' : o.note).trim().slice(0, 60),
+    minutes: Math.max(0, Math.round(Number(o.minutes) || 0)),
+    at: at
+  };
+  for (var i = 0; i < day.fun.length; i++) if (day.fun[i].id === row.id) return null;
+  day.fun.push(row);
+  save();
+  return row;
+}
+
+function deleteFunEntry(id, key) {
+  var day = ensureDay(key || todayKey());
+  var before = day.fun.length;
+  day.fun = day.fun.filter(function (r) { return r.id !== id; });
+  if (day.fun.length === before) return false;
+  save();
+  return true;
+}
+
+function toggleFunDone(id) {
+  var rows = funEntries(todayKey());
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i].id === id) { rows[i].done = !rows[i].done; save(); return true; }
+  }
+  return false;
+}
+
+function funTodayMinutes() {
+  return funEntries(todayKey()).reduce(function (a, r) { return a + (r.minutes || 0); }, 0);
+}
+
+function funWeekMinutes(d) {
+  var total = 0;
+  weekKeys(d || now()).forEach(function (k) {
+    var day = state.days[k];
+    if (!day) return;
+    (day.fun || []).forEach(function (r) { total += r.minutes || 0; });
+  });
+  return total;
+}
+
+function funItemWeekMinutes(id, d) {
+  var total = 0;
+  weekKeys(d || now()).forEach(function (k) {
+    var day = state.days[k];
+    if (!day) return;
+    (day.fun || []).forEach(function (r) { if (r.itemId === id) total += r.minutes || 0; });
+  });
+  return total;
+}
+
+function setFunLimit(min) {
+  var n = Math.round(Number(min));
+  if (!isFinite(n) || n < 0) return false;
+  state.funWeeklyLimitMin = n;
+  save();
+  return true;
+}
+
+function startFunTimer(itemId, targetMin) {
+  if (state.timer) return false;
+  var m = Math.round(Number(targetMin));
+  if (!isFinite(m) || m <= 0) return false;
+  state.timer = {
+    kind: 'fun',
+    runId: uid(),
+    itemId: itemId || '',
+    subjectId: '',
+    targetMin: m,
+    startAt: nowMs(),
+    pausedAccum: 0,
+    paused: false,
+    pausedAt: 0
+  };
+  save();
+  return true;
+}
+
+ACTIONS['fun.addItem'] = function () {
+  var n = document.getElementById('newFunItem');
+  var k = document.getElementById('newFunKind');
+  var it = addFunItem(n && n.value, k && k.value);
+  if (!it) { toast('请填写名字'); return; }
+  if (n) n.value = '';
+  refresh();
+};
+
+ACTIONS['fun.delItem'] = function (d) { if (deleteFunItem(d.id)) refresh(); };
+
+ACTIONS['fun.want'] = function () {
+  var s = document.getElementById('wantItem');
+  var n = document.getElementById('wantNote');
+  if (!s || !s.value) { toast('先往清单里加一个条目'); return; }
+  var row = addFunEntry({ itemId: s.value, planned: true, note: n ? n.value : '' });
+  if (!row) return;
+  if (n) n.value = '';
+  refresh();
+};
+
+ACTIONS['fun.done'] = function (d) { if (toggleFunDone(d.id)) refresh(); };
+ACTIONS['fun.delWant'] = function (d) { if (deleteFunEntry(d.id)) refresh(); };
+ACTIONS['fun.del'] = function (d) { if (deleteFunEntry(d.id)) refresh(); };
+
+ACTIONS['fun.manual'] = function () {
+  var s = document.getElementById('funRecordItem');
+  var m = document.getElementById('funMinutes');
+  var min = Math.round(Number(m && m.value));
+  if (!isFinite(min) || min <= 0) { toast('请填写分钟数'); return; }
+  if (!s || !s.value) { toast('先往清单里加一个条目'); return; }
+  var row = addFunEntry({ itemId: s.value, minutes: min, planned: false });
+  if (m) m.value = '';
+  refresh();
+  if (row) toast('已记 ' + fmtDuration(min));
+};
+
+ACTIONS['fun.start'] = function () {
+  var s = document.getElementById('funRecordItem');
+  var g = document.getElementById('funTarget');
+  if (!s || !s.value) { toast('先往清单里加一个条目'); return; }
+  if (startFunTimer(s.value, g && g.value)) refresh();
+};
+
+ACTIONS['fun.pause'] = function () { if (pauseTimer()) refresh(); };
+ACTIONS['fun.resume'] = function () { if (resumeTimer()) refresh(); };
+ACTIONS['fun.finish'] = function () {
+  var r = stopTimer();
+  refresh();
+  if (r) toast('已记录 ' + fmtDuration(r.minutes));
+};
+
+ACTIONS['fun.limit'] = function () {
+  var el = document.getElementById('funLimit');
+  if (setFunLimit(el && el.value)) { refresh(); toast('周上限已更新'); }
+  else toast('请填写分钟数');
+};
+
+/* ============================================================
+   模块 · 23:00 提醒
+   ============================================================ */
+var REMIND_HOUR = 23;
+var REMIND_SNOOZE_MS = 10 * 60000;
+var REMIND_MAX_SNOOZE = 3;
+var remindSnooze = null;    /* { until, count } —— 只在内存里，不落盘 */
+
+function unfinishedRows(key) {
+  var d = state.days[key || todayKey()];
+  if (!d || !d.plan) return [];
+  return d.plan.filter(function (r) { return !r.done; });
+}
+
+function yesterdayUnfinished() {
+  return unfinishedRows(addDays(todayKey(), -1)).length;
+}
+
+function shouldRemind(at) {
+  at = at || now();
+  if (!state.meta.remindOn) return false;
+  if (at.getHours() < REMIND_HOUR) return false;
+  var key = localDateKey(at);
+  if (state.meta.lastRemindedDate === key) return false;
+  var st = planStats(key);
+  return st.total > 0 && st.done < st.total;
+}
+
+function reminderRowsHtml() {
+  var rows = unfinishedRows(todayKey());
+  if (!rows.length) return '<div class="empty">已经全部完成了</div>';
+  return rows.map(function (r) {
+    return '<div class="home-plan-row">' +
+      '<button class="chk" data-act="remind.toggle" data-id="' + r.id + '" aria-label="完成"></button>' +
+      '<span class="slot-tag">' + slotLabel(r.slot) + '</span>' +
+      '<span class="txt" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">' + esc(r.text) + '</span>' +
+      (r.note ? '<span class="muted small">' + esc(r.note) + '</span>' : '') +
+    '</div>';
+  }).join('');
+}
+
+function showReminder() {
+  var rows = unfinishedRows(todayKey());
+  if (!rows.length) { closeModal(); return false; }
+  showModal({
+    kind: 'reminder',
+    sticky: true,
+    title: '23:00 · 今天还有 ' + rows.length + ' 件事没打勾',
+    body: '<div id="remindBody">' + reminderRowsHtml() + '</div>' +
+      '<div class="muted small" style="margin-top:12px">勾掉已经做完的；剩下的可以直接挪到明天</div>',
+    actions: [
+      { label: '全部勾掉', tone: 'primary', run: function () { markAllRemainingDone(); } },
+      { label: '全部挪到明天', run: function () { closeModal(); carryToTomorrow(); } },
+      { label: '10 分钟后再提醒', run: function () { snoozeReminder(); } }
+    ]
+  });
+  return true;
+}
+
+function openReminder(at) {
+  at = at || now();
+  if (!showReminder()) return false;
+  state.meta.lastRemindedDate = localDateKey(at);
+  save();
+  try { beep(); } catch (e) {}
+  return true;
+}
+
+function snoozeReminder(at) {
+  at = at || now();
+  var c = remindSnooze ? remindSnooze.count + 1 : 1;
+  closeModal();
+  if (c > REMIND_MAX_SNOOZE) {
+    remindSnooze = null;
+    toast('今晚不再提醒了');
+    return false;
+  }
+  remindSnooze = { until: at.getTime() + REMIND_SNOOZE_MS, count: c };
+  toast('10 分钟后再提醒你');
+  return true;
+}
+
+function markAllRemainingDone(at) {
+  at = at || nowMs();
+  var rows = ensureDay(todayKey()).plan;
+  var n = 0;
+  rows.forEach(function (r) {
+    if (!r.done) { r.done = true; r.doneAt = at; n++; }
+  });
+  if (n) save();
+  refresh();
+  closeModal();
+  if (n) toast('已勾掉 ' + n + ' 条');
+  return n;
+}
+
+function tickReminder() {
+  if (!state) return;
+  if (modalState && modalState.kind === 'reminder') return;
+  var t = now();
+  if (remindSnooze) {
+    if (t.getTime() >= remindSnooze.until) {
+      remindSnooze = null;
+      openReminder(t);
+    }
+    return;
+  }
+  if (shouldRemind(t)) openReminder(t);
+}
+
+/* 昨晚没做完的补提醒 —— 只在顶部挂一条，不打断 */
+function noticeHtml() {
+  var y = addDays(todayKey(), -1);
+  if (state.meta.noticeDismissedFor === y) return '';
+  var n = yesterdayUnfinished();
+  if (!n) return '';
+  return '<div class="notice">' +
+    '<span>' + y + ' 晚上还有 ' + n + ' 项没打勾</span>' +
+    '<button class="btn sm" data-act="notice.go" data-date="' + y + '">去看看</button>' +
+    '<button class="btn ghost sm" data-act="notice.dismiss">知道了</button>' +
+  '</div>';
+}
+
+ACTIONS['remind.toggle'] = function (d) {
+  if (!togglePlanRow(d.id)) return;
+  refresh();
+  var body = document.getElementById('remindBody');
+  if (body) body.innerHTML = reminderRowsHtml();
+  if (!unfinishedRows(todayKey()).length) {
+    closeModal();
+    toast('今天的计划全部完成了');
+  }
+};
+
+ACTIONS['remind.preview'] = function () {
+  if (!showReminder()) { toast('今天没有未完成的计划，没东西可提醒'); }
+};
+
+ACTIONS['notice.go'] = function (d) {
+  planDate = d.date || addDays(todayKey(), -1);
+  currentPage = 'plan';
+  editing = null;
+  renderAll();
+};
+
+ACTIONS['notice.dismiss'] = function () {
+  state.meta.noticeDismissedFor = addDays(todayKey(), -1);
+  save();
+  renderChrome();
+};
+
+/* ============================================================
+   模块 · 数据与设置
+   ============================================================ */
+function safeStringify(o) {
+  try { return JSON.stringify(o); } catch (e) { return ''; }
+}
+
+function utf8Len(str) {
+  str = String(str || '');
+  var n = 0;
+  for (var i = 0; i < str.length; i++) {
+    var c = str.charCodeAt(i);
+    if (c < 0x80) n += 1;
+    else if (c < 0x800) n += 2;
+    else if (c >= 0xd800 && c <= 0xdbff) { n += 4; i++; }
+    else n += 3;
+  }
+  return n;
+}
+
+function backupFileName(d) {
+  return '工作生活备份-' + localDateKey(d || now()) + '.json';
+}
+
+function buildBackupText() {
+  return JSON.stringify({
+    app: 'life.work',
+    version: APP_VERSION,
+    exportedAt: now().toISOString(),
+    data: state
+  }, null, 2);
+}
+
+function parseBackup(text) {
+  var obj;
+  try { obj = JSON.parse(text); } catch (e) {
+    return { ok: false, error: '这不是有效的 JSON 文件' };
+  }
+  if (!obj || typeof obj !== 'object') return { ok: false, error: '文件内容不是一份数据' };
+
+  var data = (obj.data && typeof obj.data === 'object') ? obj.data : obj;
+  if (typeof data.version !== 'number') return { ok: false, error: '缺少 version 字段，可能不是本应用的备份' };
+  if (!data.days || typeof data.days !== 'object' || Array.isArray(data.days)) {
+    return { ok: false, error: '缺少 days 数据，不像是本应用的备份' };
+  }
+
+  var keys = Object.keys(data.days).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); });
+  var plan = 0, focus = 0, meals = 0, fun = 0;
+  keys.forEach(function (k) {
+    var d = data.days[k] || {};
+    plan += (d.plan || []).length;
+    focus += (d.focus || []).length;
+    fun += (d.fun || []).length;
+    if (d.meals) MEALS.forEach(function (m) { meals += ((d.meals[m.id] || []).length); });
+  });
+  keys.sort();
+
+  return {
+    ok: true,
+    data: data,
+    summary: {
+      days: keys.length,
+      first: keys[0] || '',
+      last: keys[keys.length - 1] || '',
+      plan: plan, focus: focus, meals: meals, fun: fun,
+      subjects: (data.subjects || []).length,
+      memos: (data.memos || []).length
+    }
+  };
+}
+
+function applyBackup(data) {
+  state = fillDefaults(JSON.parse(JSON.stringify(data)));
+  planDate = null;
+  editing = null;
+  remindSnooze = null;
+  currentPage = 'home';
+  save();
+  applyTheme();
+  renderAll();
+  closeModal();
+  toast('已从备份恢复');
+  return true;
+}
+
+function importBackupText(text, autoApply) {
+  var r = parseBackup(text);
+  if (!r.ok) {
+    showModal({
+      title: '这份文件不能恢复',
+      body: '<p class="warn-text">' + esc(r.error) + '</p>' +
+        '<p class="small muted" style="margin-top:10px">现有数据没有任何改动。</p>',
+      actions: [{ label: '知道了', run: function () {} }]
+    });
+    return r;
+  }
+  if (autoApply) { applyBackup(r.data); return r; }
+
+  var s = r.summary;
+  var row = function (k, v) { return '<div class="set-row"><span>' + k + '</span><b>' + v + '</b></div>'; };
+  showModal({
+    title: '要覆盖现在全部的数据吗',
+    body: row('包含天数', s.days + ' 天') +
+      row('日期范围', (s.first || '—') + ' 至 ' + (s.last || '—')) +
+      row('计划条目', s.plan + ' 条') +
+      row('专注记录', s.focus + ' 条') +
+      row('食物条目', s.meals + ' 条') +
+      row('娱乐记录', s.fun + ' 条') +
+      row('科目 / 备忘', s.subjects + ' 个 / ' + s.memos + ' 条') +
+      '<p class="small muted" style="margin-top:10px">现在的数据会被整体替换，不做合并。</p>',
+    actions: [
+      { label: '取消', tone: 'ghost', run: function () {} },
+      { label: '覆盖并恢复', tone: 'primary', run: function () { applyBackup(r.data); } }
+    ]
+  });
+  return r;
+}
+
+function isEmptyData() {
+  if (state.memos.length) return false;
+  if (state.funItems.length) return false;
+  var keys = Object.keys(state.days);
+  for (var i = 0; i < keys.length; i++) {
+    var d = state.days[keys[i]] || {};
+    if (d.plan && d.plan.length) return false;
+    if (d.focus && d.focus.length) return false;
+    if (d.fun && d.fun.length) return false;
+    if (d.meals) {
+      for (var j = 0; j < MEALS.length; j++) {
+        var l = d.meals[MEALS[j].id];
+        if (l && l.length) return false;
+      }
+    }
+  }
+  return true;
+}
+
+function clearAll() {
+  var keep = {
+    theme: state.meta.theme,
+    weekStart: state.meta.weekStart,
+    showKcal: state.meta.showKcal,
+    remindOn: state.meta.remindOn
+  };
+  state = defaultState();
+  state.meta.theme = keep.theme;
+  state.meta.weekStart = keep.weekStart;
+  state.meta.showKcal = keep.showKcal;
+  state.meta.remindOn = keep.remindOn;
+  state.meta.lastExportAt = null;
+  state.meta.lastRemindedDate = '';
+  planDate = null;
+  editing = null;
+  remindSnooze = null;
+  save();
+  renderAll();
+  return true;
+}
+
+function needsExportBackup() {
+  if (isEmptyData() && !state.meta.lastExportAt) return false;
+  if (!state.meta.lastExportAt) return true;
+  return (now().getTime() - state.meta.lastExportAt) > 14 * 86400000;
+}
+
+function loadDemo() {
+  if (!isEmptyData()) return false;
+  var key = todayKey();
+  var s = state.subjects;
+  var d0 = parseDateKey(key).getTime();
+
+  var day = ensureDay(key);
+  day.plan = [
+    { id: uid(), slot: 'morning',   text: '写周报',       note: '9:30 前发', done: true,  doneAt: d0 - 3600000 },
+    { id: uid(), slot: 'afternoon', text: '背 30 个单词', note: '',          done: true,  doneAt: d0 - 1800000 },
+    { id: uid(), slot: 'evening',   text: '跑步 3km',     note: '',          done: false, doneAt: null },
+    { id: uid(), slot: 'night',     text: '洗衣服',       note: '',          done: false, doneAt: null }
+  ];
+
+  function mkFocus(minutes, sid, dayOffset, hh) {
+    var d = parseDateKey(key);
+    d.setDate(d.getDate() - dayOffset);
+    d.setHours(hh, 0, 0, 0);
+    var end = d.getTime();
+    addFocusRecord({ subjectId: sid, startAt: end - minutes * 60000, endAt: end, minutes: minutes, source: 'timer' });
+  }
+  if (s[0]) mkFocus(45, s[0].id, 0, 14);
+  if (s[1]) mkFocus(25, s[1].id, 0, 20);
+  if (s[0]) mkFocus(60, s[0].id, 2, 10);
+  if (s[2]) mkFocus(30, s[2].id, 4, 21);
+
+  addFood('morning', '燕麦 + 鸡蛋', '一份', 320, 'eaten');
+  addFood('noon', '食堂 · 米饭', '一份', 650, 'eaten');
+  addFood('evening', '火锅', '', 800, 'planned');
+
+  var g = addFunItem('塞尔达', 'game');
+  var show = addFunItem('漫长的季节', 'show');
+  if (g) {
+    addFunEntry({ itemId: g.id, planned: true, note: '通关第 3 章' });
+    addFunEntry({ itemId: g.id, minutes: 45, planned: false });
+  }
+  if (show) addFunEntry({ itemId: show.id, planned: true });
+
+  addMemo('买牛奶');
+  addMemo('周五交材料');
+  return true;
+}
+
+function handleRestoreFile(input) {
+  var f = input && input.files && input.files[0];
+  if (!f) return;
+  try {
+    var reader = new FileReader();
+    reader.onload = function () { importBackupText(String(reader.result || '')); };
+    reader.onerror = function () { toast('读不了这个文件'); };
+    reader.readAsText(f);
+  } catch (e) {
+    toast('这个浏览器读不了文件');
+  }
+}
+
+ACTIONS['data.export'] = function () {
+  var text = buildBackupText();
+  try {
+    var blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = backupFileName();
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 2000);
+    state.meta.lastExportAt = nowMs();
+    save();
+    refresh();
+    toast('已导出 ' + backupFileName());
+  } catch (e) {
+    toast('导出失败，请换个浏览器试试');
+  }
+};
+
+ACTIONS['data.pickRestore'] = function () {
+  var f = document.getElementById('restoreFile');
+  if (f && f.click) f.click();
+};
+
+ACTIONS['data.clear'] = function () {
+  showModal({
+    title: '要清空全部数据吗',
+    body: '<p>这个操作不可撤销：计划、专注记录、饮食、娱乐、备忘都会消失。</p>' +
+      '<p class="small muted" style="margin-top:10px">偏好设置会保留。强烈建议先导出备份。</p>',
+    actions: [
+      { label: '取消', tone: 'ghost', run: function () {} },
+      { label: '清空', tone: 'danger', run: function () { clearAll(); toast('已清空全部数据'); } }
+    ]
+  });
+};
+
+ACTIONS['data.demo'] = function () {
+  if (loadDemo()) { refresh(); toast('已载入示例数据'); }
+  else toast('已经有数据了，不能载入示例');
+};
+
+ACTIONS['set.theme'] = function (d) {
+  if (d.value !== 'light' && d.value !== 'dark' && d.value !== 'auto') return;
+  state.meta.theme = d.value;
+  save();
+  applyTheme();
+  refresh();
+};
+
+ACTIONS['set.week'] = function (d) {
+  state.meta.weekStart = Number(d.value) === 0 ? 0 : 1;
+  save();
+  refresh();
+};
+
+ACTIONS['set.kcal'] = function () {
+  state.meta.showKcal = !state.meta.showKcal;
+  save();
+  refresh();
+};
+
+ACTIONS['set.remind'] = function () {
+  state.meta.remindOn = !state.meta.remindOn;
+  save();
+  refresh();
+};
+
+function act(name, data) {
+  var fn = ACTIONS[name];
+  if (!fn) return false;
+  fn(data || {});
+  return true;
+}
+
+function onClick(ev) {
+  var el = ev.target;
+  while (el && el !== document.body) {
+    if (el.dataset && el.dataset.act) break;
+    el = el.parentNode;
+  }
+  if (!el || !el.dataset || !el.dataset.act) return;
+  act(el.dataset.act, el.dataset, ev);
+}
+
+/* ============================================================
+   J. 主题
+   ============================================================ */
+function applyTheme() {
+  var t = state.meta.theme;
+  if (t === 'auto') {
+    try {
+      t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    } catch (e) { t = 'light'; }
+  }
+  var html = document.documentElement;
+  if (html && html.setAttribute) html.setAttribute('data-theme', t);
+}
+
+/* ============================================================
+   K. 启动
+   ============================================================ */
+function closestRow(el) {
+  while (el && el !== document.body) {
+    if (el.tagName === 'TR' && el.dataset && el.dataset.id) return el;
+    el = el.parentNode;
+  }
+  return null;
+}
+
+/* 键盘：回车提交、Esc 取消；输入法拼写期间一律不管 */
+function onKeyDown(ev) {
+  if (!ev) return;
+  if (ev.isComposing || ev.keyCode === 229) return;   /* 中文输入法正在拼写 */
+  var el = ev.target;
+
+  if (el && el.dataset && el.dataset.edit) {
+    if (ev.key === 'Enter') {
+      if (ev.preventDefault) ev.preventDefault();
+      commitEditing(el.dataset.id, el.dataset.field, el.value);
+      return;
+    }
+    if (ev.key === 'Escape') {
+      if (ev.preventDefault) ev.preventDefault();
+      editing = null;
+      renderPage();
+      return;
+    }
+  }
+  if (ev.key === 'Enter' && el && el.id === 'addText') { if (ev.preventDefault) ev.preventDefault(); act('plan.add', {}); return; }
+  if (ev.key === 'Enter' && el && el.id === 'memoText') { if (ev.preventDefault) ev.preventDefault(); act('memo.add', {}); return; }
+  if (ev.key === 'Enter' && el && (el.id === 'foodName' || el.id === 'newSubject' || el.id === 'newFunItem' ||
+      el.id === 'manualMin' || el.id === 'funMinutes' || el.id === 'wantNote')) {
+    if (ev.preventDefault) ev.preventDefault();
+    var map = {
+      foodName: 'food.add', newSubject: 'subject.add', newFunItem: 'fun.addItem',
+      manualMin: 'focus.manual', funMinutes: 'fun.manual', wantNote: 'fun.want'
+    };
+    act(map[el.id], {});
+    return;
+  }
+  if (ev.key === 'Escape') {
+    if (modalState) closeModal();
+    else if (editing) { editing = null; renderPage(); }
+  }
+}
+
+function boot() {
+  state = load();
+  applyTheme();
+
+  /* 上次没走完的计时：已超时就自动补记一条 */
+  var expired = null;
+  if (state.timer) {
+    var r0 = tickTimer();
+    if (r0 && r0.finished) expired = r0.record;
+  }
+
+  renderAll();
+  if (expired) {
+    try { beep(); } catch (e) {}
+    toast('上一段计时已结束，已自动记录 ' + fmtDuration(expired.minutes), 5000);
+  }
+
+  tickReminder();
+
+  document.body.addEventListener('click', onClick);
+  document.addEventListener('keydown', onKeyDown);
+
+  document.addEventListener('focusout', function (ev) {
+    var el = ev.target;
+    if (el && el.dataset && el.dataset.edit && editing) {
+      commitEditing(el.dataset.id, el.dataset.field, el.value);
+    }
+  });
+
+  document.addEventListener('change', function (ev) {
+    var el = ev.target;
+    if (!el) return;
+    if (el.id === 'restoreFile') { handleRestoreFile(el); return; }
+    if (!el.dataset || !el.dataset.act) return;
+    if (el.dataset.act === 'plan.slot') {
+      act('plan.slot', { id: el.dataset.id, slot: el.value }, ev);
+      return;
+    }
+    if (el.dataset.act === 'subject.rename' || el.dataset.act === 'subject.goal') {
+      act(el.dataset.act, { id: el.dataset.id, value: el.value }, ev);
+      return;
+    }
+    if (el.dataset.act === 'food.kcal') {
+      act('food.kcal', { id: el.dataset.id, value: el.value }, ev);
+    }
+  });
+
+  document.addEventListener('dragstart', function (ev) {
+    var tr = closestRow(ev.target);
+    if (!tr) return;
+    draggingId = tr.dataset.id;
+    if (tr.classList) tr.classList.add('dragging');
+    try { ev.dataTransfer.setData('text/plain', draggingId); } catch (e) {}
+  });
+
+  document.addEventListener('dragover', function (ev) {
+    if (!closestRow(ev.target) || !draggingId) return;
+    ev.preventDefault();
+  });
+
+  document.addEventListener('drop', function (ev) {
+    var tr = closestRow(ev.target);
+    if (!tr || !draggingId) return;
+    ev.preventDefault();
+    var from = draggingId;
+    draggingId = null;
+    if (movePlanRow(from, tr.dataset.id)) refresh();
+  });
+
+  document.addEventListener('dragend', function () { draggingId = null; });
+
+  /* 每秒做两件事：推进计时显示、检查 23:00 提醒 */
+  setInterval(function () {
+    if (!state) return;
+    tickReminder();
+    if (!state.timer) return;
+    var r = tickTimer();
+    if (r && r.finished) {
+      try { beep(); } catch (e) {}
+      toast('计时结束，已记录 ' + fmtDuration(r.record ? r.record.minutes : 0));
+      refresh();
+    } else {
+      updateTimerFace();
+    }
+  }, 1000);
+}
+
+/* ============================================================
+   L. 测试出口
+   ============================================================ */
+window.__APP__ = {
+  get state() { return state; },
+  setState: function (s) { state = s; },
+  get currentPage() { return currentPage; },
+  setPage: function (p) { currentPage = p; },
+  KEY: KEY,
+  KEY_BASE: KEY_BASE,
+  dflt: defaultState,
+  load: load,
+  save: save,
+  pageHtml: pageHtml,
+  shellHtml: shellHtml,
+  navHtml: navHtml,
+  renderAll: renderAll,
+  renderPage: renderPage,
+  act: act,
+  ACTIONS: ACTIONS,
+  applyTheme: applyTheme,
+  showModal: showModal,
+  closeModal: closeModal,
+  get modalState() { return modalState; },
+  weeklySummary: weeklySummary,
+  weekKeys: weekKeys,
+  weekStartKey: weekStartKey,
+  planStats: planStats,
+  ensureDay: ensureDay,
+  get planDate() { return planDate; },
+  setPlanDate: function (v) { planDate = v; },
+  SLOTS: SLOTS,
+  slotLabel: slotLabel,
+  addPlanRow: addPlanRow,
+  togglePlanRow: togglePlanRow,
+  deletePlanRow: deletePlanRow,
+  setPlanSlot: setPlanSlot,
+  setPlanField: setPlanField,
+  movePlanRow: movePlanRow,
+  commitPlanEdit: commitPlanEdit,
+  clearDoneRows: clearDoneRows,
+  carryToTomorrow: carryToTomorrow,
+  addMemo: addMemo,
+  deleteMemo: deleteMemo,
+  toggleMemoPin: toggleMemoPin,
+  visibleMemos: visibleMemos,
+  snapshotDays: snapshotDays,
+  restoreDays: restoreDays,
+  refresh: refresh,
+  subjectById: subjectById,
+  subjectName: subjectName,
+  addSubject: addSubject,
+  renameSubject: renameSubject,
+  setSubjectGoal: setSubjectGoal,
+  deleteSubject: deleteSubject,
+  focusRecords: focusRecords,
+  addFocusRecord: addFocusRecord,
+  deleteFocusRecord: deleteFocusRecord,
+  todayFocusMinutes: todayFocusMinutes,
+  weekFocusMinutes: weekFocusMinutes,
+  subjectWeekMinutes: subjectWeekMinutes,
+  fmtTimer: fmtTimer,
+  fmtRange: fmtRange,
+  timerElapsed: timerElapsed,
+  timerRemaining: timerRemaining,
+  startTimer: startTimer,
+  pauseTimer: pauseTimer,
+  resumeTimer: resumeTimer,
+  finishTimer: finishTimer,
+  stopTimer: stopTimer,
+  tickTimer: tickTimer,
+  updateTimerFace: updateTimerFace,
+  MEALS: MEALS,
+  mealLabel: mealLabel,
+  findFood: findFood,
+  addFood: addFood,
+  setFoodField: setFoodField,
+  deleteFood: deleteFood,
+  toggleFood: toggleFood,
+  mealKcal: mealKcal,
+  dayKcal: dayKcal,
+  parseKcal: parseKcal,
+  commitEditing: commitEditing,
+  funItemById: funItemById,
+  funItemName: funItemName,
+  funKindLabel: funKindLabel,
+  addFunItem: addFunItem,
+  renameFunItem: renameFunItem,
+  deleteFunItem: deleteFunItem,
+  funEntries: funEntries,
+  addFunEntry: addFunEntry,
+  deleteFunEntry: deleteFunEntry,
+  toggleFunDone: toggleFunDone,
+  funTodayMinutes: funTodayMinutes,
+  funWeekMinutes: funWeekMinutes,
+  funItemWeekMinutes: funItemWeekMinutes,
+  setFunLimit: setFunLimit,
+  startFunTimer: startFunTimer,
+  shouldRemind: shouldRemind,
+  tickReminder: tickReminder,
+  openReminder: openReminder,
+  showReminder: showReminder,
+  snoozeReminder: snoozeReminder,
+  markAllRemainingDone: markAllRemainingDone,
+  unfinishedRows: unfinishedRows,
+  yesterdayUnfinished: yesterdayUnfinished,
+  noticeHtml: noticeHtml,
+  reminderRowsHtml: reminderRowsHtml,
+  get remindSnooze() { return remindSnooze; },
+  utf8Len: utf8Len,
+  safeStringify: safeStringify,
+  backupFileName: backupFileName,
+  buildBackupText: buildBackupText,
+  parseBackup: parseBackup,
+  importBackupText: importBackupText,
+  applyBackup: applyBackup,
+  clearAll: clearAll,
+  isEmptyData: isEmptyData,
+  needsExportBackup: needsExportBackup,
+  loadDemo: loadDemo,
+  onKeyDown: onKeyDown,
+  boot: boot,
+  onClick: onClick,
+  u: {
+    esc: esc, uid: uid, now: now, localDateKey: localDateKey, todayKey: todayKey,
+    parseDateKey: parseDateKey, addDays: addDays, weekdayName: weekdayName,
+    fmtDateCN: fmtDateCN, fmtDuration: fmtDuration, fmtClock: fmtClock, pct: pct, pad2: pad2
+  },
+  DEBUG: { t: DEBUG_T, d: DEBUG_D }
+};
+
+if (!TEST_MODE) boot();
+
+})();
+</script>
+</body>
+</html>
